@@ -1,9 +1,9 @@
 <div align="center">
 
-<img src="./assets/board.gif" width="100%" alt="Semoof — None116 animated telemetry board" />
+<img src="./assets/sculpture.gif" width="100%" alt="Semoof — 53x7 kinetic commit sculpture" />
 
 <br/>
 
-<sub>I break things, fix them, then commit. &nbsp;·&nbsp; <a href="https://github.com/None116?tab=repositories">Repositories</a></sub>
+<sub><b>Semoof</b> &nbsp;·&nbsp; 2,674 contributions &nbsp;·&nbsp; 194 days &nbsp;·&nbsp; 30-day streak &nbsp;·&nbsp; <a href="https://github.com/None116?tab=repositories">Repositories</a></sub>
 
 </div>
