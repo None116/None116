@@ -4,6 +4,6 @@
 
 <br/><br/>
 
-<img src="./assets/chibi.webp" width="100%" alt="Semoof chibi" />
+<img src="./assets/chibi_v2.webp" width="100%" alt="Semoof chibi" />
 
 </div>
