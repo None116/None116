@@ -12,7 +12,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-SCRATCH = Path(__file__).resolve().parent
+SCRATCH = Path(__file__).resolve().parent.parent.parent
 CLIPS = SCRATCH / "nasa_clips"
 WORK = SCRATCH / "option3_build"
 ARTIFACT_DIR = Path(r"C:\Users\Semoof\.gemini\antigravity\brain\87f89c8e-3490-408f-a7b5-5a34ce6e0ef0")
@@ -23,7 +23,7 @@ PHOTO_TERRA = ARTIFACT_DIR / "terracotta_pottery_rim_macro_1798554920452.jpg"
 PHOTO_LEATHER = ARTIFACT_DIR / "cognac_saddle_leather_horizon_1798554934428.jpg"
 
 W, H = 960, 540
-FPS = 12
+FPS = 20  # Extract smooth 20 fps native NASA frames before optimal GIF encoding
 
 
 def run(cmd: list[str]) -> None:
@@ -137,17 +137,23 @@ def main() -> None:
     png_dir.mkdir(parents=True, exist_ok=True)
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(master), str(png_dir / "f_%03d.png")])
 
-    # Encode GitHub-ready < 4.90 MiB GIF with auto-tuned palette
+    # Encode GitHub-ready < 4.85 MiB high-FPS GIF (gentle hqdn3d cuts LZW noise for smoother motion!)
     out_gif = ARTIFACT_DIR / "option3_real_cinema.gif"
     pal = WORK / "palette.png"
     presets = [
-        (640, 360, 10, 128, 4),
-        (600, 338, 10, 128, 4),
-        (600, 338, 10, 112, 4),
-        (560, 315, 10, 112, 4),
+        (600, 338, 18, 96, 4),
+        (560, 315, 18, 96, 4),
+        (600, 338, 16, 96, 4),
+        (560, 315, 16, 96, 4),
+        (540, 304, 18, 96, 4),
+        (540, 304, 16, 96, 4),
+        (520, 292, 18, 96, 4),
+        (600, 338, 15, 96, 4),
+        (560, 315, 15, 104, 4),
+        (560, 315, 12, 112, 4),
     ]
     for w, h, fps, cols, bayer in presets:
-        vf = f"fps={fps},scale={w}:{h}:flags=lanczos"
+        vf = f"fps={fps},scale={w}:{h}:flags=lanczos,hqdn3d=1.2:1.2:2:2"
         run([
             "ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(png_dir / "f_%03d.png"),
             "-vf", f"{vf},palettegen=max_colors={cols}:reserve_transparent=0:stats_mode=diff",
@@ -160,7 +166,7 @@ def main() -> None:
         ])
         mib = out_gif.stat().st_size / (1024 * 1024)
         print(f"Encoded {w}x{h} @{fps}fps {cols}c bayer={bayer} -> {mib:.2f} MiB", flush=True)
-        if mib < 4.88:
+        if mib < 4.82:
             break
 
     # Extract 12-panel verification contact sheet straight from encoded GIF
