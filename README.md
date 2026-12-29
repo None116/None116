@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/semoof.gif" width="100%" alt="Semoof — singularity morphing into live GitHub stats" />
+<img src="./assets/none116.gif" width="100%" alt="None116 — matrix to stats" />
 
 <br/>
 
