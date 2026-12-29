@@ -23,7 +23,7 @@ PHOTO_TERRA = ARTIFACT_DIR / "terracotta_pottery_rim_macro_1798554920452.jpg"
 PHOTO_LEATHER = ARTIFACT_DIR / "cognac_saddle_leather_horizon_1798554934428.jpg"
 
 W, H = 960, 540
-FPS = 20  # Extract smooth 20 fps native NASA frames before optimal GIF encoding
+FPS = 24  # True 24 fps cinema framerate for animated WebP!
 
 
 def run(cmd: list[str]) -> None:
@@ -137,52 +137,36 @@ def main() -> None:
     png_dir.mkdir(parents=True, exist_ok=True)
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(master), str(png_dir / "f_%03d.png")])
 
-    # Encode GitHub-ready < 4.85 MiB high-FPS GIF (gentle hqdn3d cuts LZW noise for smoother motion!)
-    out_gif = ARTIFACT_DIR / "option3_real_cinema.gif"
-    pal = WORK / "palette.png"
-    presets = [
-        (600, 338, 18, 96, 4),
-        (560, 315, 18, 96, 4),
-        (600, 338, 16, 96, 4),
-        (560, 315, 16, 96, 4),
-        (540, 304, 18, 96, 4),
-        (540, 304, 16, 96, 4),
-        (520, 292, 18, 96, 4),
-        (600, 338, 15, 96, 4),
-        (560, 315, 15, 104, 4),
-        (560, 315, 12, 112, 4),
-    ]
-    for w, h, fps, cols, bayer in presets:
-        vf = f"fps={fps},scale={w}:{h}:flags=lanczos,hqdn3d=1.2:1.2:2:2"
+    # Encode TRUE 24 fps full-color animated WebP (millions of colors, zero dithering!)
+    out_webp = Path(__file__).resolve().parent.parent / "assets" / "opus.webp"
+    out_webp.parent.mkdir(parents=True, exist_ok=True)
+    for w, h, fps_w, q in [(960, 540, 24, 78), (854, 480, 24, 76), (800, 450, 24, 74)]:
         run([
-            "ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(png_dir / "f_%03d.png"),
-            "-vf", f"{vf},palettegen=max_colors={cols}:reserve_transparent=0:stats_mode=diff",
-            "-frames:v", "1", "-update", "1", str(pal),
+            "ffmpeg", "-y", "-loglevel", "error", "-i", str(master),
+            "-vf", f"fps={fps_w},scale={w}:{h}:flags=lanczos",
+            "-c:v", "libwebp_anim", "-lossless", "0", "-compression_level", "4",
+            "-q:v", str(q), "-loop", "0", "-an",
+            str(out_webp),
         ])
-        run([
-            "ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(png_dir / "f_%03d.png"), "-i", str(pal),
-            "-lavfi", f"[0:v]{vf}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale={bayer}:diff_mode=rectangle",
-            "-loop", "0", str(out_gif),
-        ])
-        mib = out_gif.stat().st_size / (1024 * 1024)
-        print(f"Encoded {w}x{h} @{fps}fps {cols}c bayer={bayer} -> {mib:.2f} MiB", flush=True)
-        if mib < 4.82:
+        mib = out_webp.stat().st_size / (1024 * 1024)
+        print(f"Encoded WebP {w}x{h} @{fps_w}fps q={q} -> {mib:.2f} MiB", flush=True)
+        if mib < 4.50:
             break
 
-    # Extract 12-panel verification contact sheet straight from encoded GIF
-    sheet = ARTIFACT_DIR / "option3_real_cinema_sheet.png"
+    # Extract 12-panel verification contact sheet straight from master MP4
+    sheet = ARTIFACT_DIR / "option3_webp_sheet.png"
     n_tot = int(subprocess.check_output([
         "ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
-        "-show_entries", "stream=nb_read_frames", "-of", "default=nokey=1:noprint_wrappers=1", str(out_gif),
+        "-show_entries", "stream=nb_read_frames", "-of", "default=nokey=1:noprint_wrappers=1", str(master),
     ], text=True).strip())
     idxs = [round(i * (n_tot - 1) / 11) for i in range(12)]
     sel = "+".join(f"eq(n,{k})" for k in idxs)
     run([
-        "ffmpeg", "-y", "-loglevel", "error", "-i", str(out_gif),
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(master),
         "-vf", f"select='{sel}',scale=460:-1,tile=4x3",
         "-frames:v", "1", "-update", "1", str(sheet),
     ])
-    print(f"Saved {out_gif} ({n_tot} frames) and {sheet}")
+    print(f"Saved {out_webp} and {sheet} ({n_tot} master frames)")
 
 
 if __name__ == "__main__":
