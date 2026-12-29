@@ -10,7 +10,7 @@
   <rect width="1200" height="390" fill="#0d1117"/>
 
   <!-- Section micro-label -->
-  <text x="48" y="34" class="mono" font-size="10" fill="#5c6270" letter-spacing="2.4">01  —  COMPOSITION</text>
+  <text x="48" y="34" class="mono" font-size="10" fill="#5c6270" letter-spacing="2.4">02  —  COMPOSITION</text>
   <text x="1152" y="34" text-anchor="end" class="mono" font-size="10" fill="#5c6270" letter-spacing="1.8">26.9 MB ACROSS 15 REPOS</text>
   <line x1="48" y1="48" x2="1152" y2="48" stroke="#21262d" stroke-width="1"/>
 

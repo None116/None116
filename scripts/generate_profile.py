@@ -185,12 +185,61 @@ def sample_elevation_field(weeks: list[list[list]], num_rows: int = 34, num_cols
     return [[val / global_max for val in row] for row in grid]
 
 
+def build_masthead(stats: dict, theme_name: str) -> str:
+    """Monumental tracked title & quiet amber horizon rule right below the black hole."""
+    t = THEMES[theme_name]
+    H = 158
+    c = stats["contributions"]
+    r = stats["repos"]
+    return f"""<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="mh-line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="{t["spark"]}" stop-opacity="0"/>
+      <stop offset="32%" stop-color="{t["rule"]}" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="{t["spark"]}" stop-opacity="0.88"/>
+      <stop offset="68%" stop-color="{t["rule"]}" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="{t["spark"]}" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mh-word" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="{t["ink"]}"/>
+      <stop offset="100%" stop-color="{t["ink_soft"]}"/>
+    </linearGradient>
+    <radialGradient id="mh-bloom" cx="0.5" cy="0.38" r="0.36">
+      <stop offset="0%" stop-color="{t["spark"]}" stop-opacity="{'0.085' if theme_name == 'dark' else '0.04'}"/>
+      <stop offset="100%" stop-color="{t["bg"]}" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .serif {{ font-family: {FONT_SERIF}; }}
+      .sans {{ font-family: {FONT_SANS}; }}
+      .mono {{ font-family: {FONT_MONO}; }}
+    </style>
+  </defs>
+
+  <rect width="{W}" height="{H}" fill="{t["bg"]}"/>
+  <ellipse cx="600" cy="54" rx="420" ry="70" fill="url(#mh-bloom)"/>
+
+  <text x="{W / 2 + 9:.0f}" y="62" text-anchor="middle" class="sans" font-size="46" font-weight="300"
+        fill="url(#mh-word)" letter-spacing="18">SEMOOF</text>
+
+  <line x1="210" y1="86" x2="990" y2="86" stroke="url(#mh-line)" stroke-width="1"/>
+  <circle cx="600" cy="86" r="2.2" fill="{t["spark"]}"/>
+
+  <text x="{W / 2:.0f}" y="114" text-anchor="middle" class="serif" font-style="italic"
+        font-size="15.5" fill="{t["ink_soft"]}">I break things, fix them, then commit.</text>
+
+  <text x="{W / 2:.0f}" y="142" text-anchor="middle" class="mono" font-size="10.2"
+        fill="{t["ink_muted"]}" letter-spacing="2.1">
+    {c["total"]:,} CONTRIBUTIONS   ·   {c["active_days"]} ACTIVE DAYS   ·   {c["max_streak"]}D STREAK   ·   {r["private"]} PRIVATE  ·  {r["public"]} PUBLIC
+  </text>
+</svg>
+"""
+
+
 def build_signal(stats: dict, theme_name: str) -> str:
     """53 weeks of real commits rendered as a hypnotic topographic ridgeline."""
     t = THEMES[theme_name]
-    H = 548
+    H = 420
     c = stats["contributions"]
-    r = stats["repos"]
     weeks = c["weeks"][-53:]
 
     num_rows = 32
@@ -201,9 +250,9 @@ def build_signal(stats: dict, theme_name: str) -> str:
     x_right = W - 48.0
     span_x = x_right - x_left
 
-    y_top_base = 228.0      # furthest ridge horizon
-    y_bot_base = 446.0      # closest ridge baseline
-    max_elev = 112.0        # vertical mountain relief
+    y_top_base = 148.0      # furthest ridge horizon
+    y_bot_base = 368.0      # closest ridge baseline
+    max_elev = 104.0        # vertical mountain relief
 
     # Find exact peak coordinate across all ridges to place a single tiny amber coordinate mark
     peak_info = (0.0, 0.0, 0.0)  # (elev, px, py)
@@ -274,13 +323,12 @@ def build_signal(stats: dict, theme_name: str) -> str:
             if m in (1, 3, 5, 7, 9, 11, 12):
                 mx = x_left + (wi / max(1, len(weeks) - 1)) * span_x
                 month_ticks.append(
-                    f'<line x1="{mx:.1f}" y1="454" x2="{mx:.1f}" y2="460" stroke="{t["ink_faint"]}" stroke-width="1"/>'
-                    f'<text x="{mx:.1f}" y="474" text-anchor="middle" class="mono" font-size="9.5" '
+                    f'<line x1="{mx:.1f}" y1="376" x2="{mx:.1f}" y2="382" stroke="{t["ink_faint"]}" stroke-width="1"/>'
+                    f'<text x="{mx:.1f}" y="396" text-anchor="middle" class="mono" font-size="9.5" '
                     f'fill="{t["ink_muted"]}" letter-spacing="1.0">{MONTHS[m].upper()}</text>'
                 )
 
     _, pk_x, pk_y = peak_info
-    # Compute highest ridge Y anywhere near pk_x so the callout sits in guaranteed open sky
     nearest_ci = max(0, min(num_cols - 1, round(((pk_x - x_left) / span_x) * (num_cols - 1))))
     sky_y = 999.0
     for ri in range(num_rows):
@@ -290,7 +338,7 @@ def build_signal(stats: dict, theme_name: str) -> str:
             yy = by - field[ri][ci] * max_elev * (0.72 + 0.34 * depth)
             if yy < sky_y:
                 sky_y = yy
-    lbl_y = max(146.0, sky_y - 16.0)
+    lbl_y = max(66.0, sky_y - 16.0)
 
     best_date = c["best_day"]["date"]
     best_cnt = c["best_day"]["count"]
@@ -332,17 +380,12 @@ def build_signal(stats: dict, theme_name: str) -> str:
 
   <!-- Seamless canvas matching GitHub {theme_name} background -->
   <rect width="{W}" height="{H}" fill="{t["bg"]}"/>
-  <ellipse cx="600" cy="310" rx="540" ry="185" fill="url(#sig-aura)"/>
+  <ellipse cx="600" cy="240" rx="540" ry="155" fill="url(#sig-aura)"/>
 
-  <!-- Whisper-minimal top editorial header (zero chrome, zero boxes) -->
-  <text x="48" y="64" class="mono" font-size="10.5" fill="{t["ink_muted"]}" letter-spacing="2.6">NONE116  /  INDEPENDENT</text>
-  <text x="{W - 48}" y="64" text-anchor="end" class="serif" font-style="italic" font-size="14.5" fill="{t["ink_soft"]}">I break things, fix them, then commit.</text>
-  <line x1="48" y1="80" x2="{W - 48}" y2="80" stroke="{t["rule"]}" stroke-width="1"/>
-
-  <!-- Quiet monumental wordmark emerging behind the horizon -->
-  <text x="44" y="168" class="sans" font-size="88" font-weight="300" fill="{t["ink"]}" letter-spacing="-3.2">Semoof</text>
-  <text x="{W - 48}" y="136" text-anchor="end" class="mono" font-size="10" fill="{t["ink_muted"]}" letter-spacing="1.6">53 WEEKS OF COMMITS</text>
-  <text x="{W - 48}" y="153" text-anchor="end" class="serif" font-style="italic" font-size="13.5" fill="{t["ink_soft"]}">rendered as elevation</text>
+  <!-- Section micro-label -->
+  <text x="48" y="34" class="mono" font-size="10" fill="{t["ink_muted"]}" letter-spacing="2.4">01  —  53 WEEKS OF COMMITS</text>
+  <text x="{W - 48}" y="34" text-anchor="end" class="serif" font-style="italic" font-size="13.5" fill="{t["ink_soft"]}">rendered as elevation</text>
+  <line x1="48" y1="48" x2="{W - 48}" y2="48" stroke="{t["rule"]}" stroke-width="1"/>
 
   <!-- Real topographic commit sculpture (Joy Division / pulsar occlusion) -->
   <g>
@@ -360,14 +403,8 @@ def build_signal(stats: dict, theme_name: str) -> str:
   <text x="{pk_x + 20:.1f}" y="{lbl_y + 7.5:.1f}" class="mono" font-size="9.5" fill="{t["spark"]}" letter-spacing="0.9">PEAK · {esc(best_lbl.upper())}</text>
 
   <!-- Subtle month ticks along base horizon -->
-  <line x1="48" y1="454" x2="{W - 48}" y2="454" stroke="{t["rule"]}" stroke-width="1"/>
+  <line x1="48" y1="376" x2="{W - 48}" y2="376" stroke="{t["rule"]}" stroke-width="1"/>
   {''.join(month_ticks)}
-
-  <!-- Minimal hairline ledger beneath the terrain (no cards, no pills) -->
-  <text x="48" y="514" class="sans" font-size="22" font-weight="300" fill="{t["ink"]}" letter-spacing="-0.4">{c["total"]:,}<tspan class="mono" font-size="10.5" fill="{t["ink_muted"]}" letter-spacing="1.4">  CONTRIBUTIONS</tspan></text>
-  <text x="318" y="514" class="sans" font-size="22" font-weight="300" fill="{t["ink"]}" letter-spacing="-0.4">{c["active_days"]}<tspan class="mono" font-size="10.5" fill="{t["ink_muted"]}" letter-spacing="1.4">  ACTIVE DAYS</tspan></text>
-  <text x="536" y="514" class="sans" font-size="22" font-weight="300" fill="{t["ink"]}" letter-spacing="-0.4">{c["max_streak"]}d<tspan class="mono" font-size="10.5" fill="{t["ink_muted"]}" letter-spacing="1.4">  BEST STREAK</tspan></text>
-  <text x="{W - 48}" y="514" text-anchor="end" class="mono" font-size="10.5" fill="{t["ink_muted"]}" letter-spacing="1.4">{r["private"]} PRIVATE  ·  {r["public"]} PUBLIC</text>
 </svg>
 """
 
@@ -480,7 +517,7 @@ def build_orbit(stats: dict, theme_name: str) -> str:
   <rect width="{W}" height="{H}" fill="{t["bg"]}"/>
 
   <!-- Section micro-label -->
-  <text x="48" y="34" class="mono" font-size="10" fill="{t["ink_muted"]}" letter-spacing="2.4">01  —  COMPOSITION</text>
+  <text x="48" y="34" class="mono" font-size="10" fill="{t["ink_muted"]}" letter-spacing="2.4">02  —  COMPOSITION</text>
   <text x="{W - 48}" y="34" text-anchor="end" class="mono" font-size="10" fill="{t["ink_muted"]}" letter-spacing="1.8">{total_mb:.1f} MB ACROSS {stats["repos"]["total"]} REPOS</text>
   <line x1="48" y1="48" x2="{W - 48}" y2="48" stroke="{t["rule"]}" stroke-width="1"/>
 
@@ -542,7 +579,7 @@ def build_index(stats: dict, theme_name: str) -> str:
   <rect width="{W}" height="{H}" fill="{t["bg"]}"/>
 
   <!-- Section micro-label -->
-  <text x="48" y="34" class="mono" font-size="10" fill="{t["ink_muted"]}" letter-spacing="2.4">02  —  SELECTED WORK</text>
+  <text x="48" y="34" class="mono" font-size="10" fill="{t["ink_muted"]}" letter-spacing="2.4">03  —  SELECTED WORK</text>
   <text x="{W - 48}" y="34" text-anchor="end" class="mono" font-size="10" fill="{t["ink_muted"]}" letter-spacing="1.8">{r["private"]} PRIVATE  ·  {r["public"]} PUBLIC</text>
   <line x1="48" y1="48" x2="{W - 48}" y2="48" stroke="{t["rule"]}" stroke-width="1"/>
 
@@ -562,6 +599,7 @@ def main() -> None:
 
     for theme_name in ("dark", "light"):
         files = {
+            f"masthead-{theme_name}.svg": build_masthead(stats, theme_name),
             f"signal-{theme_name}.svg": build_signal(stats, theme_name),
             f"orbit-{theme_name}.svg": build_orbit(stats, theme_name),
             f"index-{theme_name}.svg": build_index(stats, theme_name),

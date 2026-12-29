@@ -1,0 +1,41 @@
+<svg width="1200" height="158" viewBox="0 0 1200 158" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="mh-line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9e5320" stop-opacity="0"/>
+      <stop offset="32%" stop-color="#e2e5ea" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#9e5320" stop-opacity="0.88"/>
+      <stop offset="68%" stop-color="#e2e5ea" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#9e5320" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mh-word" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#121417"/>
+      <stop offset="100%" stop-color="#4e5561"/>
+    </linearGradient>
+    <radialGradient id="mh-bloom" cx="0.5" cy="0.38" r="0.36">
+      <stop offset="0%" stop-color="#9e5320" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .serif { font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif; }
+      .sans { font-family: 'Helvetica Neue', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="158" fill="#ffffff"/>
+  <ellipse cx="600" cy="54" rx="420" ry="70" fill="url(#mh-bloom)"/>
+
+  <text x="609" y="62" text-anchor="middle" class="sans" font-size="46" font-weight="300"
+        fill="url(#mh-word)" letter-spacing="18">SEMOOF</text>
+
+  <line x1="210" y1="86" x2="990" y2="86" stroke="url(#mh-line)" stroke-width="1"/>
+  <circle cx="600" cy="86" r="2.2" fill="#9e5320"/>
+
+  <text x="600" y="114" text-anchor="middle" class="serif" font-style="italic"
+        font-size="15.5" fill="#4e5561">I break things, fix them, then commit.</text>
+
+  <text x="600" y="142" text-anchor="middle" class="mono" font-size="10.2"
+        fill="#878f9c" letter-spacing="2.1">
+    2,674 CONTRIBUTIONS   ·   194 ACTIVE DAYS   ·   30D STREAK   ·   14 PRIVATE  ·  1 PUBLIC
+  </text>
+</svg>
