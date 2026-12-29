@@ -4,6 +4,6 @@
 
 <br/>
 
-<sub>I break things, fix them, then commit. &nbsp;·&nbsp; <a href="https://github.com/None116?tab=repositories">Repositories</a></sub>
+<sub>I break things, fix them, then commit. &nbsp;·&nbsp; <a href="https://github.com/None116?tab=repositories">Repositories</a> &nbsp;·&nbsp; Footage: NASA ISS / SDO (public domain)</sub>
 
 </div>
