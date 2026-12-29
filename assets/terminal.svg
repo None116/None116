@@ -1,33 +1,80 @@
-<svg width="940" height="1880" viewBox="0 0 940 1880" xmlns="http://www.w3.org/2000/svg">
-  <style>
-    text {
-      font-family: JetBrains Mono, Fira Code, Consolas, monospace;
-      font-size: 15px;
-    }
-    .bg { fill: #050505; }
-    .top { fill: #101010; }
-    .border { fill: none; stroke: #2A2A2A; stroke-width: 1.5; }
-    .title { fill: #9A9A9A; font-size: 14px; }
-    .cmd { fill: #FFFFFF; font-weight: 700; }
-    .out { fill: #BDBDBD; }
-    .ok { fill: #EDEDED; }
-    .warn { fill: #DADADA; font-weight: 700; }
-    .line { opacity: 0; animation: show 0.10s forwards; }
-    .cursor { animation: blink 1s step-end infinite; }
-    @keyframes show { to { opacity: 1; } }
-    @keyframes blink { 50% { opacity: 0; } }
-  </style>
+<svg width="1200" height="358" viewBox="0 0 1200 358" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    
+    <linearGradient id="trm-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#12121A"/>
+      <stop offset="45%" stop-color="#0B0B0F"/>
+      <stop offset="100%" stop-color="#08080C"/>
+    </linearGradient>
+    <linearGradient id="trm-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="30%" stop-color="#3B3B4F" stop-opacity="0.55"/>
+      <stop offset="70%" stop-color="#1F1F2B" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+    </linearGradient>
+    
+    <linearGradient id="prism-a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#6B6B82" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="prism-b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A5B4FC" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#1E1E2C" stop-opacity="0.8"/>
+    </linearGradient>
+    <style>
+      .mono { font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', 'Cascadia Code', ui-monospace, Consolas, Menlo, monospace; }
+      .ln { font-size: 12.6px; opacity: 1; animation: lineBreath 6s ease-in-out infinite; }
+      .cmd { fill: #FFFFFF; font-weight: 700; }
+      .ok { fill: #8CE8C2; }
+      .out { fill: #A1A1B4; }
+      .hi { fill: #D8D8EC; font-style: italic; }
+      .blink { animation: termBlink 1.05s step-end infinite; }
+      @keyframes lineBreath {
+        0%, 100% { opacity: 0.96; }
+        50% { opacity: 1; }
+      }
+      @keyframes termBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        .ln, .blink { animation: none; }
+      }
+    </style>
+  </defs>
 
-  <rect class="bg" width="940" height="1880" rx="22"/>
-  <rect class="border" x="1" y="1" width="938" height="1878" rx="21"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="356.5" rx="22" fill="url(#trm-bg)" stroke="url(#trm-rim)" stroke-width="1.2"/>
 
-  <rect class="top" x="0" y="0" width="940" height="42" rx="22"/>
-  <circle cx="24" cy="21" r="6" fill="#555"/>
-  <circle cx="46" cy="21" r="6" fill="#777"/>
-  <circle cx="68" cy="21" r="6" fill="#999"/>
-  <text x="92" y="27" class="title">semoof@arch: ~/projects</text>
+  <!-- Window bar -->
+  <path d="M1 22 C1 10.4 10.4 1 22 1 L1178 1 C1189.6 1 1199 10.4 1199 22 L1199 42 L1 42 Z" fill="#101018"/>
+  <line x1="1" y1="42" x2="1199" y2="42" stroke="#1F1F2B" stroke-width="1"/>
+  <circle cx="28" cy="21" r="5" fill="#2E2E3A" stroke="#454557" stroke-width="0.8"/>
+  <circle cx="46" cy="21" r="5" fill="#3E3E4E" stroke="#56566C" stroke-width="0.8"/>
+  <circle cx="64" cy="21" r="5" fill="#525266" stroke="#6B6B82" stroke-width="0.8"/>
+  <text x="86" y="25.5" class="mono" font-size="11.5" fill="#A1A1B4">semoof@arch: ~/workspace</text>
+  <text x="1172" y="25.5" text-anchor="end" class="mono" font-size="10.2" fill="#6B6B7F">zsh · fastfetch · live</text>
 
-  <text x="34" y="76">
-    <tspan class="line cmd" style="animation-delay:0.00s" x="34" dy="0">semoof@arch ~ % fastfetch</tspan><tspan class="line out" style="animation-delay:0.10s" x="34" dy="22">OS: Arch Linux x86_64</tspan><tspan class="line out" style="animation-delay:0.20s" x="34" dy="22">Kernel: caffeine-powered</tspan><tspan class="line out" style="animation-delay:0.30s" x="34" dy="22">Shell: zsh</tspan><tspan class="line out" style="animation-delay:0.40s" x="34" dy="22">Editor: VS Code / Vim when brave</tspan><tspan class="line out" style="animation-delay:0.50s" x="34" dy="22">Stack: JavaScript, React, Workers, APIs</tspan><tspan class="line out" style="animation-delay:0.60s" x="34" dy="22">Uptime: building quietly</tspan><tspan class="line out" style="animation-delay:0.70s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:0.80s" x="34" dy="22">$ pwd</tspan><tspan class="line out" style="animation-delay:0.90s" x="34" dy="22">/home/semoof/projects</tspan><tspan class="line out" style="animation-delay:1.00s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:1.10s" x="34" dy="22">$ ls -la</tspan><tspan class="line out" style="animation-delay:1.20s" x="34" dy="22">drwxr-xr-x  MRPSite/</tspan><tspan class="line out" style="animation-delay:1.30s" x="34" dy="22">drwxr-xr-x  ai-moderation-worker/</tspan><tspan class="line out" style="animation-delay:1.40s" x="34" dy="22">drwxr-xr-x  window-translator/</tspan><tspan class="line out" style="animation-delay:1.50s" x="34" dy="22">drwxr-xr-x  serverless-tools/</tspan><tspan class="line out" style="animation-delay:1.60s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:1.70s" x="34" dy="22">$ git status</tspan><tspan class="line out" style="animation-delay:1.80s" x="34" dy="22">On branch main</tspan><tspan class="line ok" style="animation-delay:1.90s" x="34" dy="22">working tree clean</tspan><tspan class="line out" style="animation-delay:2.00s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:2.10s" x="34" dy="22">$ git log --oneline -5</tspan><tspan class="line out" style="animation-delay:2.20s" x="34" dy="22">a91c0de update project showcase</tspan><tspan class="line out" style="animation-delay:2.30s" x="34" dy="22">b16f00d improve worker fallback</tspan><tspan class="line out" style="animation-delay:2.40s" x="34" dy="22">c0ffee fix UI spacing</tspan><tspan class="line out" style="animation-delay:2.50s" x="34" dy="22">badc0de remove cringe</tspan><tspan class="line out" style="animation-delay:2.60s" x="34" dy="22">1337abc ship quiet build</tspan><tspan class="line out" style="animation-delay:2.70s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:2.80s" x="34" dy="22">$ npm install</tspan><tspan class="line out" style="animation-delay:2.90s" x="34" dy="22">packages checked</tspan><tspan class="line ok" style="animation-delay:3.00s" x="34" dy="22">dependencies ready</tspan><tspan class="line out" style="animation-delay:3.10s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:3.20s" x="34" dy="22">$ npm run dev</tspan><tspan class="line out" style="animation-delay:3.30s" x="34" dy="22">local server started</tspan><tspan class="line out" style="animation-delay:3.40s" x="34" dy="22">listening on localhost:5173</tspan><tspan class="line out" style="animation-delay:3.50s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:3.60s" x="34" dy="22">$ curl /api/health</tspan><tspan class="line out" style="animation-delay:3.70s" x="34" dy="22">{ &quot;status&quot;: &quot;ok&quot;, &quot;runtime&quot;: &quot;worker&quot;, &quot;cache&quot;: &quot;warm&quot; }</tspan><tspan class="line out" style="animation-delay:3.80s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:3.90s" x="34" dy="22">$ node worker.js --dry-run</tspan><tspan class="line out" style="animation-delay:4.00s" x="34" dy="22">loading moderation pipeline</tspan><tspan class="line ok" style="animation-delay:4.10s" x="34" dy="22">local filter ready</tspan><tspan class="line ok" style="animation-delay:4.20s" x="34" dy="22">cloudflare ai ready</tspan><tspan class="line ok" style="animation-delay:4.30s" x="34" dy="22">groq fallback ready</tspan><tspan class="line out" style="animation-delay:4.40s" x="34" dy="22">decision: allow</tspan><tspan class="line out" style="animation-delay:4.50s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:4.60s" x="34" dy="22">$ grep -R &quot;TODO&quot; src/</tspan><tspan class="line ok" style="animation-delay:4.70s" x="34" dy="22">src/ui/polish.js: TODO: make it cleaner</tspan><tspan class="line warn" style="animation-delay:4.80s" x="34" dy="22">src/api/fallback.js: TODO: handle timeout</tspan><tspan class="line out" style="animation-delay:4.90s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:5.00s" x="34" dy="22">$ vim src/api/fallback.js</tspan><tspan class="line out" style="animation-delay:5.10s" x="34" dy="22">:wq</tspan><tspan class="line out" style="animation-delay:5.20s" x="34" dy="22">patched timeout handler</tspan><tspan class="line out" style="animation-delay:5.30s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:5.40s" x="34" dy="22">$ npm run lint</tspan><tspan class="line out" style="animation-delay:5.50s" x="34" dy="22">0 errors found</tspan><tspan class="line out" style="animation-delay:5.60s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:5.70s" x="34" dy="22">$ npm run test</tspan><tspan class="line ok" style="animation-delay:5.80s" x="34" dy="22">moderation.test.js passed</tspan><tspan class="line ok" style="animation-delay:5.90s" x="34" dy="22">api-fallback.test.js passed</tspan><tspan class="line ok" style="animation-delay:6.00s" x="34" dy="22">ui-spacing.test.js passed</tspan><tspan class="line out" style="animation-delay:6.10s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:6.20s" x="34" dy="22">$ npm run build</tspan><tspan class="line out" style="animation-delay:6.30s" x="34" dy="22">bundling assets</tspan><tspan class="line out" style="animation-delay:6.40s" x="34" dy="22">optimizing chunks</tspan><tspan class="line out" style="animation-delay:6.50s" x="34" dy="22">minifying modules</tspan><tspan class="line out" style="animation-delay:6.60s" x="34" dy="22">build complete</tspan><tspan class="line out" style="animation-delay:6.70s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:6.80s" x="34" dy="22">$ du -sh dist</tspan><tspan class="line out" style="animation-delay:6.90s" x="34" dy="22">428K dist</tspan><tspan class="line out" style="animation-delay:7.00s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:7.10s" x="34" dy="22">$ wrangler deploy</tspan><tspan class="line out" style="animation-delay:7.20s" x="34" dy="22">uploading worker</tspan><tspan class="line out" style="animation-delay:7.30s" x="34" dy="22">checking routes</tspan><tspan class="line out" style="animation-delay:7.40s" x="34" dy="22">publishing version</tspan><tspan class="line ok" style="animation-delay:7.50s" x="34" dy="22">deployment successful</tspan><tspan class="line out" style="animation-delay:7.60s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:7.70s" x="34" dy="22">$ curl /api/moderate -X POST</tspan><tspan class="line out" style="animation-delay:7.80s" x="34" dy="22">{ &quot;safe&quot;: true, &quot;source&quot;: &quot;local+fallback&quot; }</tspan><tspan class="line out" style="animation-delay:7.90s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:8.00s" x="34" dy="22">$ git diff --stat</tspan><tspan class="line out" style="animation-delay:8.10s" x="34" dy="22">README.md                  | 42 +++++++++++++</tspan><tspan class="line out" style="animation-delay:8.20s" x="34" dy="22">assets/showcase.svg        | 91 +++++++++++++++++++++++++</tspan><tspan class="line out" style="animation-delay:8.30s" x="34" dy="22">worker.js                  | 18 ++++++</tspan><tspan class="line out" style="animation-delay:8.40s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:8.50s" x="34" dy="22">$ git add .</tspan><tspan class="line out" style="animation-delay:8.60s" x="34" dy="22">staged changes</tspan><tspan class="line out" style="animation-delay:8.70s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:8.80s" x="34" dy="22">$ git commit -m &quot;clean profile update&quot;</tspan><tspan class="line out" style="animation-delay:8.90s" x="34" dy="22">3 files changed</tspan><tspan class="line out" style="animation-delay:9.00s" x="34" dy="22">commit created</tspan><tspan class="line out" style="animation-delay:9.10s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:9.20s" x="34" dy="22">$ git push</tspan><tspan class="line out" style="animation-delay:9.30s" x="34" dy="22">enumerating objects</tspan><tspan class="line out" style="animation-delay:9.40s" x="34" dy="22">compressing objects</tspan><tspan class="line out" style="animation-delay:9.50s" x="34" dy="22">writing objects</tspan><tspan class="line out" style="animation-delay:9.60s" x="34" dy="22">private repos updated</tspan><tspan class="line out" style="animation-delay:9.70s" x="34" dy="22">public grind visible</tspan><tspan class="line out" style="animation-delay:9.80s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:9.90s" x="34" dy="22">$ sudo pacman -Syu</tspan><tspan class="line out" style="animation-delay:10.00s" x="34" dy="22">:: synchronizing package databases...</tspan><tspan class="line ok" style="animation-delay:10.10s" x="34" dy="22">:: system is already up to date</tspan><tspan class="line out" style="animation-delay:10.20s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:10.30s" x="34" dy="22">$ echo &quot;never push secrets&quot;</tspan><tspan class="line out" style="animation-delay:10.40s" x="34" dy="22">never push secrets</tspan><tspan class="line out" style="animation-delay:10.50s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:10.60s" x="34" dy="22">$ cat .gitignore</tspan><tspan class="line out" style="animation-delay:10.70s" x="34" dy="22">.env</tspan><tspan class="line out" style="animation-delay:10.80s" x="34" dy="22">.env.local</tspan><tspan class="line out" style="animation-delay:10.90s" x="34" dy="22">node_modules/</tspan><tspan class="line out" style="animation-delay:11.00s" x="34" dy="22">dist/</tspan><tspan class="line out" style="animation-delay:11.10s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:11.20s" x="34" dy="22">$ rm -rf cringe</tspan><tspan class="line out" style="animation-delay:11.30s" x="34" dy="22">removed: cringe/</tspan><tspan class="line out" style="animation-delay:11.40s" x="34" dy="22"> </tspan><tspan class="line cmd" style="animation-delay:11.50s" x="34" dy="22">$ echo done</tspan><tspan class="line out" style="animation-delay:11.60s" x="34" dy="22">done <tspan class="cursor">█</tspan></tspan>
-  </text>
+  <!-- Vertical split -->
+  <line x1="488" y1="42" x2="488" y2="357" stroke="#1F1F2B" stroke-width="1"/>
+
+  <!-- Left Pane: Crisp Isometric Prism Emblem + Fastfetch Specs -->
+  <text x="34" y="76" class="mono" font-size="11.5" font-weight="700" fill="#F6F6FA">semoof<tspan fill="#6B6B7F">@</tspan><tspan fill="#A5B4FC">none116</tspan></text>
+  <line x1="172" y1="84" x2="448" y2="84" stroke="#1F1F2B" stroke-width="1"/>
+
+  <g transform="translate(36, 108)">
+    <!-- Minimalist isometric cube emblem -->
+    <polygon points="52,4 100,32 52,60 4,32" fill="url(#prism-a)" fill-opacity="0.18" stroke="#E4E4F2" stroke-width="1.4" stroke-linejoin="round"/>
+    <polygon points="4,32 52,60 52,116 4,88" fill="#181824" stroke="#6E6E86" stroke-width="1.3" stroke-linejoin="round"/>
+    <polygon points="100,32 52,60 52,116 100,88" fill="url(#prism-b)" fill-opacity="0.45" stroke="#A5B4FC" stroke-width="1.3" stroke-linejoin="round"/>
+    <polygon points="52,22 80,38 52,54 24,38" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="52" cy="60" r="3" fill="#FFFFFF"/>
+    <text x="52" y="144" text-anchor="middle" class="mono" font-size="10" fill="#6B6B7F" letter-spacing="1.6">INDEPENDENT</text>
+  </g>
+
+  <text x="172" y="104" class="mono" font-size="12" font-weight="600" fill="#9A9AB2">user</text><text x="236" y="104" class="mono" font-size="12" fill="#4A4A5C">:</text><text x="250" y="104" class="mono" font-size="12" fill="#ECECF4">semoof@none116</text><text x="172" y="130" class="mono" font-size="12" font-weight="600" fill="#9A9AB2">role</text><text x="236" y="130" class="mono" font-size="12" fill="#4A4A5C">:</text><text x="250" y="130" class="mono" font-size="12" fill="#ECECF4">Full-Stack / Infra</text><text x="172" y="156" class="mono" font-size="12" font-weight="600" fill="#9A9AB2">stack</text><text x="236" y="156" class="mono" font-size="12" fill="#4A4A5C">:</text><text x="250" y="156" class="mono" font-size="12" fill="#ECECF4">TS · JS · K3s · Workers</text><text x="172" y="182" class="mono" font-size="12" font-weight="600" fill="#9A9AB2">commits</text><text x="236" y="182" class="mono" font-size="12" fill="#4A4A5C">:</text><text x="250" y="182" class="mono" font-size="12" fill="#ECECF4">2,674  (past 12m)</text><text x="172" y="208" class="mono" font-size="12" font-weight="600" fill="#9A9AB2">repos</text><text x="236" y="208" class="mono" font-size="12" fill="#4A4A5C">:</text><text x="250" y="208" class="mono" font-size="12" fill="#ECECF4">14 private · 1 public</text><text x="172" y="234" class="mono" font-size="12" font-weight="600" fill="#9A9AB2">streak</text><text x="236" y="234" class="mono" font-size="12" fill="#4A4A5C">:</text><text x="250" y="234" class="mono" font-size="12" fill="#ECECF4">30 days max</text><text x="172" y="260" class="mono" font-size="12" font-weight="600" fill="#9A9AB2">policy</text><text x="236" y="260" class="mono" font-size="12" fill="#4A4A5C">:</text><text x="250" y="260" class="mono" font-size="12" fill="#ECECF4">secrets never pushed</text>
+  <rect x="172" y="294" width="20" height="10" rx="3" fill="#181822"/><rect x="198" y="294" width="20" height="10" rx="3" fill="#2D2D3E"/><rect x="224" y="294" width="20" height="10" rx="3" fill="#45455C"/><rect x="250" y="294" width="20" height="10" rx="3" fill="#64647E"/><rect x="276" y="294" width="20" height="10" rx="3" fill="#8888A4"/><rect x="302" y="294" width="20" height="10" rx="3" fill="#B0B0C6"/><rect x="328" y="294" width="20" height="10" rx="3" fill="#D8D8E6"/><rect x="354" y="294" width="20" height="10" rx="3" fill="#FFFFFF"/>
+
+  <!-- Right Pane: Compact Animated Build Telemetry -->
+  <text x="526" y="76" class="mono" font-size="10.2" font-weight="600" fill="#6B6B7F" letter-spacing="1.2">SESSION TELEMETRY</text>
+  <line x1="526" y1="84" x2="1166" y2="84" stroke="#1F1F2B" stroke-width="1"/>
+
+  <text x="526" y="110.0" class="mono ln cmd" style="animation-delay:0.00s">$ git status</text><text x="526" y="129.5" class="mono ln ok" style="animation-delay:0.14s">  On branch main · working tree clean</text><text x="526" y="160.5" class="mono ln cmd" style="animation-delay:0.28s">$ npm run build &amp;&amp; wrangler deploy</text><text x="526" y="180.0" class="mono ln ok" style="animation-delay:0.42s">  ✓ bundle ready · gzip 142 KB</text><text x="526" y="199.5" class="mono ln ok" style="animation-delay:0.56s">  ✓ edge worker deployed · cache warm</text><text x="526" y="230.5" class="mono ln cmd" style="animation-delay:0.70s">$ helm status edge-stack</text><text x="526" y="250.0" class="mono ln ok" style="animation-delay:0.84s">  ✓ pods healthy · postgres + redis tls active</text><text x="526" y="281.0" class="mono ln cmd" style="animation-delay:0.98s">$ echo &quot;commit small. improve daily. ship clean.&quot;</text><text x="526" y="300.5" class="mono ln hi" style="animation-delay:1.12s">  commit small. improve daily. ship clean.</text>
+  <text x="526" y="332.0" class="mono" font-size="12.6" font-weight="700" fill="#FFFFFF">$ <tspan class="blink" fill="#34D399">█</tspan></text>
 </svg>

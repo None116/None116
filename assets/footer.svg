@@ -1,0 +1,51 @@
+<svg width="1200" height="118" viewBox="0 0 1200 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    
+    <linearGradient id="ft-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#12121A"/>
+      <stop offset="45%" stop-color="#0B0B0F"/>
+      <stop offset="100%" stop-color="#08080C"/>
+    </linearGradient>
+    <linearGradient id="ft-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="30%" stop-color="#3B3B4F" stop-opacity="0.55"/>
+      <stop offset="70%" stop-color="#1F1F2B" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+    </linearGradient>
+    
+    <linearGradient id="ft-wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="28%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#A5B4FC" stop-opacity="0.5"/>
+      <stop offset="72%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="ft-glow" cx="0.5" cy="1.0" r="0.6">
+      <stop offset="0%" stop-color="#C7D2FE" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#08080C" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="ft-clip">
+      <rect x="0.75" y="0.75" width="1198.5" height="116.5" rx="22"/>
+    </clipPath>
+    <style>
+      .mono { font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', 'Cascadia Code', ui-monospace, Consolas, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <g clip-path="url(#ft-clip)">
+    <rect width="1200" height="118" fill="url(#ft-bg)"/>
+    <rect width="1200" height="118" fill="url(#ft-glow)"/>
+
+    <!-- Dual minimal horizon wave lines -->
+    <path d="M0 90 C 260 62, 420 106, 600 84 C 780 62, 940 102, 1200 80" stroke="url(#ft-wave)" stroke-width="1.3" fill="none"/>
+    <path d="M0 98 C 300 108, 480 76, 640 94 C 820 112, 980 82, 1200 94" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1" fill="none"/>
+
+    <text x="600" y="47" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#E4E4F0" letter-spacing="1.6">
+      commit small   ·   improve daily   ·   keep shipping
+    </text>
+    <text x="600" y="70" text-anchor="middle" class="mono" font-size="10.8" fill="#6B6B7F" letter-spacing="1.2">
+      SEMOOF  ·  @NONE116  ·  INDEPENDENT
+    </text>
+  </g>
+  <rect x="0.75" y="0.75" width="1198.5" height="116.5" rx="22" stroke="url(#ft-rim)" stroke-width="1.2"/>
+</svg>

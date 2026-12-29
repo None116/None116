@@ -1,0 +1,180 @@
+name: Update Profile SVGs
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-svgs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Refresh stats snapshot (if PROFILE_TOKEN secret is set)
+        env:
+          GH_STATS_TOKEN: ${{ secrets.PROFILE_TOKEN }}
+        run: |
+          if [ -z "$GH_STATS_TOKEN" ]; then
+            echo "PROFILE_TOKEN not configured — keeping verified snapshot in data/stats.json"
+            exit 0
+          fi
+
+          python3 <<'PY'
+          import collections
+          import json
+          import os
+          import urllib.request
+          from datetime import datetime, timezone
+
+          token = os.environ["GH_STATS_TOKEN"]
+          query = """
+          query {
+            viewer {
+              login
+              createdAt
+              repositories(first: 100, ownerAffiliations: OWNER) {
+                totalCount
+                nodes {
+                  isPrivate
+                  languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
+                    edges { size node { name } }
+                  }
+                }
+              }
+              contributionsCollection {
+                totalCommitContributions
+                totalIssueContributions
+                totalPullRequestContributions
+                restrictedContributionsCount
+                contributionCalendar {
+                  totalContributions
+                  weeks {
+                    contributionDays { date contributionCount }
+                  }
+                }
+              }
+            }
+          }
+          """
+
+          req = urllib.request.Request(
+              "https://api.github.com/graphql",
+              data=json.dumps({"query": query}).encode("utf-8"),
+              headers={
+                  "Authorization": f"bearer {token}",
+                  "Content-Type": "application/json",
+                  "User-Agent": "None116-profile-updater",
+              },
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              payload = json.loads(resp.read().decode("utf-8"))
+
+          if "errors" in payload:
+              raise SystemExit(f"GraphQL error: {payload['errors']}")
+
+          v = payload["data"]["viewer"]
+          cc = v["contributionsCollection"]
+          cal = cc["contributionCalendar"]
+          weeks = [
+              [[d["date"], d["contributionCount"]] for d in w["contributionDays"]]
+              for w in cal["weeks"]
+          ]
+          days = [item for w in weeks for item in w]
+          active_days = sum(1 for _, cnt in days if cnt > 0)
+          best_date, best_count = max(days, key=lambda x: x[1])
+
+          max_streak = 0
+          run = 0
+          for _, cnt in days:
+              if cnt > 0:
+                  run += 1
+                  max_streak = max(max_streak, run)
+              else:
+                  run = 0
+
+          cur_streak = 0
+          for i in range(len(days) - 1, -1, -1):
+              if days[i][1] > 0:
+                  cur_streak += 1
+              elif i == len(days) - 1:
+                  continue
+              else:
+                  break
+
+          monthly = collections.OrderedDict()
+          for dt, cnt in days:
+              m = dt[:7]
+              monthly[m] = monthly.get(m, 0) + cnt
+
+          langs = collections.Counter()
+          priv = pub = 0
+          for repo in v["repositories"]["nodes"]:
+              if repo["isPrivate"]:
+                  priv += 1
+              else:
+                  pub += 1
+              for edge in repo["languages"]["edges"]:
+                  langs[edge["node"]["name"]] += edge["size"]
+
+          snapshot = {
+              "login": v["login"],
+              "created_at": v["createdAt"],
+              "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "repos": {
+                  "total": v["repositories"]["totalCount"],
+                  "private": priv,
+                  "public": pub,
+              },
+              "contributions": {
+                  "total": cal["totalContributions"],
+                  "private_restricted": cc["restrictedContributionsCount"],
+                  "public_commits": cc["totalCommitContributions"],
+                  "issues": cc["totalIssueContributions"],
+                  "pull_requests": cc["totalPullRequestContributions"],
+                  "active_days": active_days,
+                  "max_streak": max_streak,
+                  "current_streak": cur_streak,
+                  "best_day": {"date": best_date, "count": best_count},
+                  "monthly": dict(monthly),
+                  "weeks": weeks,
+              },
+              "languages_bytes": dict(langs.most_common()),
+          }
+
+          with open("data/stats.json", "w", encoding="utf-8") as f:
+              json.dump(snapshot, f, indent=2)
+          print("Updated data/stats.json with live GraphQL stats")
+          PY
+
+      - name: Generate SVGs
+        run: python3 scripts/generate_profile.py
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/stats.json assets/*.svg
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+
+          git commit -m "chore: refresh profile telemetry SVGs"
+          git pull --rebase origin main || true
+          git push origin main
