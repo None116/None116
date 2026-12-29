@@ -254,43 +254,49 @@ def main() -> None:
         draw_terrace(buf, fi)
         draw_lantern(buf, fi)
 
-        # Mona's long 14.0s choreography:
-        #   0..79   : Scampers cleanly from left (-90) all the way past the 52-week commit wall to lantern (792)!
-        #             Lights up every week column right behind her footsteps + coral heart at May peak!
-        #   80..112 : Stops beside the warm #f78166 lantern & giggles happily (official mona_whisper!)
-        #   113..139: Scampers joyfully off right (792 -> 990) while wall softly settles back to resting dark!
+        # Mona's long 14.0s seamless loop — STARTS WITH MONA ALREADY VISIBLE ON STAGE (x=56) at frame 0!
+        #   0..67   : Scampers cleanly from x=56 past the 52-week commit wall to lantern (792)!
+        #   68..101 : Stops beside the warm #f78166 lantern & giggles happily (official mona_whisper!)
+        #   102..123: Scampers joyfully off right (792 -> 990) while wall softly settles back to resting dark!
+        #   124..139: Re-enters seamlessly from left (-88 -> 56) to wrap right back to frame 0!
         use_whisper = False
-        if fi < 80:
-            t = fi / 79.0
-            mx = int(-88 + (792 - (-88)) * t)
+        if fi < 68:
+            t = fi / 67.0
+            mx = int(56 + (792 - 56) * t)
             spr = f_run[fi % len(f_run)]
             hop = 0
-            # Cute extra excited hop right as she crosses the May peak (~x=390..440)!
-            if 40 <= fi <= 48:
-                hop = -int(math.sin((fi - 40) / 8.0 * math.pi) * 14)
+            if 30 <= fi <= 38:
+                hop = -int(math.sin((fi - 30) / 8.0 * math.pi) * 14)
             my = FLOOR_Y - MONA_SZ + 8 + hop
             progress_x = mx + MONA_SZ // 2
             fade_wall = 1.0
-        elif fi < 113:
+        elif fi < 102:
             use_whisper = True
             mx = 792
             my = FLOOR_Y - MONA_SZ + 8
-            spr = f_whisp[(fi - 80) % len(f_whisp)]
+            spr = f_whisp[(fi - 68) % len(f_whisp)]
             progress_x = 9999
             fade_wall = 1.0
-        else:
-            t = (fi - 113) / 26.0
+        elif fi < 124:
+            t = (fi - 102) / 21.0
             mx = int(792 + (990 - 792) * t)
             spr = f_run[fi % len(f_run)]
             my = FLOOR_Y - MONA_SZ + 8
             progress_x = 9999
             fade_wall = max(0.0, 1.0 - t * 1.15)
+        else:
+            t = (fi - 124) / 16.0
+            mx = int(-88 + (56 - (-88)) * t)
+            spr = f_run[fi % len(f_run)]
+            my = FLOOR_Y - MONA_SZ + 8
+            progress_x = mx + MONA_SZ // 2
+            fade_wall = 0.0
 
         # Draw REAL 52x7 GitHub contribution wall reacting dynamically to Mona passing underneath!
         for wi, col in enumerate(grid):
             tx = gx0 + wi * (cell + gap)
             dist_behind = progress_x - (tx + cell // 2)
-            if fi < 80:
+            if fi < 68:
                 if dist_behind < -24:
                     lit = 0.14
                     pulse = 0.0
@@ -300,20 +306,22 @@ def main() -> None:
                 else:
                     lit = 0.96
                     pulse = 0.0
-            elif fi < 113:
-                # Shimmering joyful celebration wave while Mona giggles beside the lantern!
-                sh = 0.5 + 0.5 * math.sin((fi - 80) * 0.35 - wi * 0.22)
+            elif fi < 102:
+                sh = 0.5 + 0.5 * math.sin((fi - 68) * 0.35 - wi * 0.22)
                 lit = 0.86 + 0.14 * sh
                 pulse = sh * 0.28
-            else:
+            elif fi < 124:
                 lit = 0.14 + (0.92 - 0.14) * fade_wall
+                pulse = 0.0
+            else:
+                lit = 0.14
                 pulse = 0.0
 
             for di, lvl in enumerate(col):
                 ty = gy0 + di * (cell + gap)
                 target = GH_GREENS[lvl]
-                if lvl == 4 and (pulse > 0.30 or (80 <= fi < 113)):
-                    target = lerp_rgb(target, CORAL, max(pulse * 0.55, 0.35 if fi >= 80 else 0.0))
+                if lvl == 4 and (pulse > 0.30 or (68 <= fi < 102)):
+                    target = lerp_rgb(target, CORAL, max(pulse * 0.55, 0.35 if 68 <= fi < 102 else 0.0))
                 rgb = lerp_rgb(TILE_OFF, target, lit if lvl > 0 else 0.0)
                 if lvl == 0 and pulse > 0.25:
                     rgb = lerp_rgb(rgb, (34, 52, 42), pulse * 0.55)
@@ -322,7 +330,7 @@ def main() -> None:
                     fill_rect(buf, tx, ty, cell, 1, min(255, rgb[0] + 40), min(255, rgb[1] + 40), min(255, rgb[2] + 30), 0.65)
 
         # Tiny glowing paw-trail sparkles fading cleanly behind Mona while running!
-        if fi < 80 or fi >= 113:
+        if fi < 68 or fi >= 102:
             for k in range(1, 5):
                 px = mx + 22 - k * 16
                 py = FLOOR_Y - 6 - (k % 2) * 3
@@ -338,12 +346,12 @@ def main() -> None:
         # Blit official GitHub Mona sprite crisply!
         blit_rgba(buf, spr, MONA_SZ, mx, my, flip_x=False)
 
-        # Cute coral pixel heart pops out when passing May peak (40..54) OR while giggling (88..106)!
-        if 40 <= fi <= 56:
-            hy = my - 10 - (fi - 40) * 1
+        # Cute coral pixel heart pops out when passing May peak (30..46) OR while giggling (74..96)!
+        if 30 <= fi <= 46:
+            hy = my - 10 - (fi - 30) * 1
             draw_heart(buf, cx_m - 7, max(8, hy), scale=3)
-        elif 86 <= fi <= 108:
-            hy = my - 12 - ((fi - 86) % 12)
+        elif 74 <= fi <= 96:
+            hy = my - 12 - ((fi - 74) % 12)
             draw_heart(buf, cx_m - 7, max(8, hy), scale=3)
 
         apply_rounded_bottom(buf, 12)
