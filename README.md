@@ -4,6 +4,6 @@
 
 <br/><br/>
 
-<img src="./assets/profile_bar.svg" width="100%" alt="2026 rhythm and languages" />
+<img src="./assets/chibi.webp" width="100%" alt="Semoof chibi" />
 
 </div>
