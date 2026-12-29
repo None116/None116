@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/sculpture.gif" width="100%" alt="Semoof — 53x7 kinetic commit sculpture" />
+<img src="./assets/pendulum.gif" width="100%" alt="Semoof — pendulum wave" />
 
 <br/>
 
