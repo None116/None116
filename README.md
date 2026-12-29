@@ -4,6 +4,6 @@
 
 <br/><br/>
 
-<img src="./assets/mona.webp" width="100%" alt="Mona — None116" />
+<img src="./assets/mona_brand.webp" width="100%" alt="Mona — None116" />
 
 </div>
