@@ -185,9 +185,13 @@ def fill_rect_blend(dst: bytearray, dw: int, dh: int, x: int, y: int, rw: int, r
             if a >= 0.999:
                 dst[i] = r; dst[i + 1] = g; dst[i + 2] = b; dst[i + 3] = 255
             else:
-                dst[i] = int(dst[i] * ia + r * a)
-                dst[i + 1] = int(dst[i + 1] * ia + g * a)
-                dst[i + 2] = int(dst[i + 2] * ia + b * a)
+                out_a = a + (dst[i + 3] / 255.0) * ia
+                if out_a > 0.001:
+                    da = dst[i + 3] / 255.0
+                    dst[i] = int((dst[i] * da * ia + r * a) / out_a)
+                    dst[i + 1] = int((dst[i + 1] * da * ia + g * a) / out_a)
+                    dst[i + 2] = int((dst[i + 2] * da * ia + b * a) / out_a)
+                    dst[i + 3] = int(min(1.0, out_a) * 255)
 
 
 def lerp_rgb(c0: tuple[int, int, int], c1: tuple[int, int, int], t: float) -> tuple[int, int, int]:
@@ -222,11 +226,14 @@ def blit_rgba(dst: bytearray, dw: int, dh: int, src: bytearray, sw: int, sh: int
                 dst[di + 3] = 255
             else:
                 a = sa / 255.0
+                da = dst[di + 3] / 255.0
                 ia = 1.0 - a
-                dst[di] = int(dst[di] * ia + src[si] * a)
-                dst[di + 1] = int(dst[di + 1] * ia + src[si + 1] * a)
-                dst[di + 2] = int(dst[di + 2] * ia + src[si + 2] * a)
-                dst[di + 3] = 255
+                out_a = a + da * ia
+                if out_a > 0.001:
+                    dst[di] = int((dst[di] * da * ia + src[si] * a) / out_a)
+                    dst[di + 1] = int((dst[di + 1] * da * ia + src[si + 1] * a) / out_a)
+                    dst[di + 2] = int((dst[di + 2] * da * ia + src[si + 2] * a) / out_a)
+                    dst[di + 3] = int(min(1.0, out_a) * 255)
 
 
 def apply_rounded_corners(buf: bytearray, w: int, h: int, rad: int = 12) -> None:
@@ -285,9 +292,10 @@ def main() -> None:
     cell, gap = 8, 3  # 52*11 = 572px wide -> 336..908!
 
     for fi, (phase, spr) in enumerate(seq):
-        buf = bytearray(bytes([BG[0], BG[1], BG[2], 255]) * (SW * SH))
+        # True transparent sky so chibi literally stands directly on GitHub's native README card (ZERO dark box seam!)
+        buf = bytearray([0, 0, 0, 0]) * (SW * SH)
 
-        # Subtle horizon floor line + darker sub-floor matching #0d1117 card
+        # Subtle grounded dark pixel floor strip with soft rounded bottom corners
         fill_rect_blend(buf, SW, SH, 0, 232, SW, 1, FLOOR[0], FLOOR[1], FLOOR[2], 1.0)
         fill_rect_blend(buf, SW, SH, 0, 233, SW, SH - 233, FLOOR2[0], FLOOR2[1], FLOOR2[2], 1.0)
 
@@ -374,13 +382,13 @@ def main() -> None:
         apply_rounded_corners(buf, SW, SH, 12)
         write_png(frames_dir / f"f_{fi:03d}.png", buf, SW, SH)
 
-    # Encode crisp animated WebP (lossy q=88 keeps pixel art crisp AND tiny!)
+    # Encode crisp animated WebP (lossless keeps exact RGB + alpha with ZERO dark box shift!)
     subprocess.run(
         [
             "ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS),
             "-i", str(frames_dir / "f_%03d.png"),
-            "-c:v", "libwebp_anim", "-lossless", "0", "-compression_level", "4",
-            "-q:v", "86", "-loop", "0", "-an", str(OUT_WEBP),
+            "-c:v", "libwebp_anim", "-lossless", "1", "-compression_level", "4",
+            "-loop", "0", "-an", str(OUT_WEBP),
         ],
         check=True,
     )
