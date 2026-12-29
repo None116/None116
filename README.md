@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="./assets/singularity.gif" width="100%" alt="Semoof — relativistic gravitational lensing simulation" />
-
-<img src="./assets/title.svg" width="100%" alt="SEMOOF — I break things, fix them, then commit." />
+<img src="./assets/semoof.gif" width="100%" alt="Semoof — singularity morphing into live GitHub stats" />
 
 <br/>
 
