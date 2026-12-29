@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 78" width="880" height="78" role="img" aria-label="None116 activity and languages">
+  <defs>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --ink: #1f2328;
+        --muted: #656d76;
+        --line: #d0d7de;
+        --track: #eaeef2;
+        --accent: #fd8c73;
+        --accent-dim: #24292f;
+        --blue: #0969da;
+        --slate: #57606a;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1117;
+          --ink: #e6edf3;
+          --muted: #8b949e;
+          --line: #21262d;
+          --track: #161b22;
+          --accent: #f78166;
+          --accent-dim: #30363d;
+          --blue: #58a6ff;
+          --slate: #484f58;
+        }
+      }
+      .mono { font-family: ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, monospace; }
+      .bar-y { transform-box: fill-box; transform-origin: center bottom; animation: rise 0.9s cubic-bezier(0.16,1,0.3,1) backwards; }
+      .bar-x { transform-origin: 454px 0; transform: scaleX(0); animation: grow 1.0s cubic-bezier(0.16,1,0.3,1) 0.25s forwards; }
+      @keyframes rise { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+      @keyframes grow { to { transform: scaleX(1); } }
+    </style>
+  </defs>
+
+  <rect width="880" height="78" fill="var(--bg)" />
+  <line x1="0" y1="0.5" x2="880" y2="0.5" stroke="var(--line)" stroke-width="1" />
+
+  <!-- Left: Minimal 12-month commit cadence matching GitHub's exact #f78166 Overview tab accent -->
+  <g>
+    <text x="2" y="24" class="mono" font-size="10" letter-spacing="1.2" fill="var(--muted)">RHYTHM · 2026</text>
+    <!-- Dec Jan Feb Mar Apr(261) May(732 peak) Jun(501) Jul(321) Aug(241) Sep(118) Oct(393) Nov(64) Dec(43) -->
+    <rect x="2"   y="57" width="16" height="2"  rx="1" fill="var(--line)" />
+    <rect x="24"  y="57" width="16" height="2"  rx="1" fill="var(--line)" />
+    <rect x="46"  y="57" width="16" height="2"  rx="1" fill="var(--line)" />
+    <rect x="68"  y="47" width="16" height="12" rx="1.5" fill="var(--accent-dim)" class="bar-y" style="animation-delay:0.08s"/>
+    <rect x="90"  y="27" width="16" height="32" rx="1.5" fill="var(--accent)" class="bar-y" style="animation-delay:0.14s"/>
+    <rect x="112" y="37" width="16" height="22" rx="1.5" fill="var(--accent)" opacity="0.72" class="bar-y" style="animation-delay:0.20s"/>
+    <rect x="134" y="45" width="16" height="14" rx="1.5" fill="var(--accent)" opacity="0.48" class="bar-y" style="animation-delay:0.26s"/>
+    <rect x="156" y="48" width="16" height="11" rx="1.5" fill="var(--accent-dim)" class="bar-y" style="animation-delay:0.32s"/>
+    <rect x="178" y="54" width="16" height="5"  rx="1.5" fill="var(--accent-dim)" class="bar-y" style="animation-delay:0.38s"/>
+    <rect x="200" y="42" width="16" height="17" rx="1.5" fill="var(--accent)" opacity="0.62" class="bar-y" style="animation-delay:0.44s"/>
+    <rect x="222" y="56" width="16" height="3"  rx="1.5" fill="var(--accent-dim)" class="bar-y" style="animation-delay:0.50s"/>
+    <rect x="244" y="57" width="16" height="2"  rx="1.5" fill="var(--accent-dim)" class="bar-y" style="animation-delay:0.56s"/>
+    <line x1="2" y1="60" x2="260" y2="60" stroke="var(--line)" stroke-width="1"/>
+    <text x="2" y="73" class="mono" font-size="9.5" fill="var(--muted)">JAN</text>
+    <text x="90" y="73" class="mono" font-size="9.5" fill="var(--accent)">MAY</text>
+    <text x="242" y="73" class="mono" font-size="9.5" fill="var(--muted)">DEC</text>
+  </g>
+
+  <!-- Right: Clean proportional language strip matching GitHub Dark accent colors -->
+  <g>
+    <text x="454" y="24" class="mono" font-size="10" letter-spacing="1.2" fill="var(--muted)">LANGUAGES</text>
+    <text x="878" y="24" text-anchor="end" class="mono" font-size="10" letter-spacing="0.8" fill="var(--muted)">15 REPOS · 26.9 MB</text>
+    <rect x="454" y="42" width="424" height="6" rx="3" fill="var(--track)" />
+    <g class="bar-x">
+      <!-- JS 43.7% (185) · TS 39.3% (166) · CSS 7.1% (30) · Shell 4.9% (21) · Other 5.0% (22) -->
+      <rect x="454" y="42" width="185" height="6" rx="3" fill="var(--accent)" />
+      <rect x="641" y="42" width="165" height="6" rx="2" fill="var(--blue)" />
+      <rect x="808" y="42" width="29"  height="6" rx="2" fill="var(--slate)" />
+      <rect x="839" y="42" width="20"  height="6" rx="2" fill="var(--muted)" opacity="0.55" />
+      <rect x="861" y="42" width="17"  height="6" rx="2" fill="var(--line)" />
+    </g>
+    <text x="454" y="68" class="mono" font-size="10" fill="var(--muted)">
+      <tspan fill="var(--accent)">●</tspan> JS 43.7%   <tspan fill="var(--blue)">●</tspan> TS 39.3%   <tspan fill="var(--slate)">●</tspan> CSS 7.1%   <tspan fill="var(--muted)">●</tspan> Shell 4.9%   ·   HTML / Py / SQL / Rust
+    </text>
+  </g>
+</svg>

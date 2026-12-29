@@ -137,20 +137,34 @@ def main() -> None:
     png_dir.mkdir(parents=True, exist_ok=True)
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(master), str(png_dir / "f_%03d.png")])
 
-    # Encode TRUE 24 fps full-color animated WebP (millions of colors, zero dithering!)
+    # Encode TRUE 24 fps full-color animated WebP tuned to GitHub Dark #0d1117:
+    #   - Lift deep crushed blacks softly toward #0d1117 (13, 17, 23) so card merges seamlessly
+    #   - Smooth 14px rounded corners via real 8-bit alpha mask (works on Dark AND Light themes!)
+    #   - Gentle warm coral-amber cohesion matching GitHub's active tab (#f78166)
     out_webp = Path(__file__).resolve().parent.parent / "assets" / "opus.webp"
     out_webp.parent.mkdir(parents=True, exist_ok=True)
-    for w, h, fps_w, q in [(960, 540, 24, 78), (854, 480, 24, 76), (800, 450, 24, 74)]:
+    # Build smooth antialiased rounded-corner alpha mask PNG at each resolution once
+    for w, h, fps_w, q in [(960, 540, 24, 70), (880, 495, 24, 72), (800, 450, 24, 72)]:
+        r = 12
+        # Match GitHub #0d1117 shadow floor + subtle cool-slate shadow tint + rounded alpha corners
+        vf = (
+            f"fps={fps_w},scale={w}:{h}:flags=lanczos,"
+            f"curves=r='0/0.051 0.14/0.14 1/0.98':g='0/0.067 0.14/0.15 1/0.98':b='0/0.090 0.14/0.17 1/0.99',"
+            f"format=yuva420p,"
+            f"geq=lum='p(X,Y)':cb='p(X,Y)':cr='p(X,Y)':"
+            f"a='if(gt(abs(X-{w/2}),{w/2 - r})*gt(abs(Y-{h/2}),{h/2 - r}),"
+            f"clip(({r}-hypot(abs(X-{w/2})-{w/2 - r},abs(Y-{h/2})-{h/2 - r}))*1.4+0.5,0,1)*255,255)'"
+        )
         run([
             "ffmpeg", "-y", "-loglevel", "error", "-i", str(master),
-            "-vf", f"fps={fps_w},scale={w}:{h}:flags=lanczos",
+            "-vf", vf,
             "-c:v", "libwebp_anim", "-lossless", "0", "-compression_level", "4",
             "-q:v", str(q), "-loop", "0", "-an",
             str(out_webp),
         ])
         mib = out_webp.stat().st_size / (1024 * 1024)
-        print(f"Encoded WebP {w}x{h} @{fps_w}fps q={q} -> {mib:.2f} MiB", flush=True)
-        if mib < 4.50:
+        print(f"Encoded themed WebP {w}x{h} @{fps_w}fps q={q} -> {mib:.2f} MiB", flush=True)
+        if mib < 4.75:
             break
 
     # Extract 12-panel verification contact sheet straight from master MP4
