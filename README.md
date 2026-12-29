@@ -1,19 +1,25 @@
 <div align="center">
 
-<img src="./assets/hero.svg" width="100%" alt="Semoof — Full-Stack Engineer · Kubernetes & Serverless · AI Tooling" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/signal-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/signal-light.svg" />
+  <img src="./assets/signal-dark.svg" width="100%" alt="Semoof — 53 weeks of commits, rendered as elevation" />
+</picture>
 
-<img src="./assets/stats-grid.svg" width="100%" alt="Contribution Pulse & Contribution Matrix" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/orbit-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/orbit-light.svg" />
+  <img src="./assets/orbit-dark.svg" width="100%" alt="Language composition dial" />
+</picture>
 
-<img src="./assets/languages.svg" width="100%" alt="Codebase Footprint & Engineering Mix" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/index-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/index-light.svg" />
+  <img src="./assets/index-dark.svg" width="100%" alt="Selected work" />
+</picture>
 
-<img src="./assets/showcase.svg" width="100%" alt="Selected Builds" />
+<br/>
 
-<img src="./assets/stack.svg" width="100%" alt="Tech Stack" />
-
-<img src="./assets/terminal.svg" width="100%" alt="Fastfetch & Session Telemetry" />
-
-<img src="./assets/footer.svg" width="100%" alt="commit small · improve daily · keep shipping" />
-
-<sub><a href="https://github.com/None116?tab=repositories">Repositories</a> &nbsp;·&nbsp; <a href="https://github.com/None116?tab=stars">Stars</a> &nbsp;·&nbsp; <a href="https://github.com/None116/None116">Source</a></sub>
+<sub><a href="https://github.com/None116?tab=repositories">repositories</a> &nbsp;&nbsp;·&nbsp;&nbsp; <a href="https://github.com/None116/None116">source</a></sub>
 
 </div>

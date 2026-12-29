@@ -1,0 +1,23 @@
+<svg width="1200" height="330" viewBox="0 0 1200 330" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .serif { font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif; }
+      .sans { font-family: 'Helvetica Neue', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="330" fill="#0d1117"/>
+
+  <!-- Section micro-label -->
+  <text x="48" y="34" class="mono" font-size="10" fill="#5c6270" letter-spacing="2.4">02  —  SELECTED WORK</text>
+  <text x="1152" y="34" text-anchor="end" class="mono" font-size="10" fill="#5c6270" letter-spacing="1.8">14 PRIVATE  ·  1 PUBLIC</text>
+  <line x1="48" y1="48" x2="1152" y2="48" stroke="#21262d" stroke-width="1"/>
+
+  <text x="48" y="104.0" class="mono" font-size="11" fill="#5c6270">01</text><text x="108" y="104.0" class="sans" font-size="17" font-weight="500" fill="#eceae4" letter-spacing="-0.2">MRPSite</text><text x="392" y="104.0" class="serif" font-style="italic" font-size="14.5" fill="#9a9ea8">web interface &amp; ui system</text><text x="1032" y="104.0" text-anchor="end" class="mono" font-size="11.5" fill="#9a9ea8">React · TypeScript</text><text x="1152" y="104.0" text-anchor="end" class="mono" font-size="10.5" fill="#5c6270" letter-spacing="0.8">private</text><line x1="48" y1="122.0" x2="1152" y2="122.0" stroke="#21262d" stroke-width="0.9"/><text x="48" y="152.0" class="mono" font-size="11" fill="#5c6270">02</text><text x="108" y="152.0" class="sans" font-size="17" font-weight="500" fill="#eceae4" letter-spacing="-0.2">AI Moderation Worker</text><text x="392" y="152.0" class="serif" font-style="italic" font-size="14.5" fill="#9a9ea8">serverless filter pipeline with fallback</text><text x="1032" y="152.0" text-anchor="end" class="mono" font-size="11.5" fill="#9a9ea8">Cloudflare Workers</text><text x="1152" y="152.0" text-anchor="end" class="mono" font-size="10.5" fill="#5c6270" letter-spacing="0.8">private</text><line x1="48" y1="170.0" x2="1152" y2="170.0" stroke="#21262d" stroke-width="0.9"/><text x="48" y="200.0" class="mono" font-size="11" fill="#5c6270">03</text><text x="108" y="200.0" class="sans" font-size="17" font-weight="500" fill="#eceae4" letter-spacing="-0.2">Window Translator</text><text x="392" y="200.0" class="serif" font-style="italic" font-size="14.5" fill="#9a9ea8">desktop translation utility</text><text x="1032" y="200.0" text-anchor="end" class="mono" font-size="11.5" fill="#9a9ea8">TypeScript</text><text x="1152" y="200.0" text-anchor="end" class="mono" font-size="10.5" fill="#5c6270" letter-spacing="0.8">private</text><line x1="48" y1="218.0" x2="1152" y2="218.0" stroke="#21262d" stroke-width="0.9"/><text x="48" y="248.0" class="mono" font-size="11" fill="#5c6270">04</text><text x="108" y="248.0" class="sans" font-size="17" font-weight="500" fill="#eceae4" letter-spacing="-0.2">Edge &amp; Infra Tools</text><text x="392" y="248.0" class="serif" font-style="italic" font-size="14.5" fill="#9a9ea8">automations, APIs &amp; k3s charts</text><text x="1032" y="248.0" text-anchor="end" class="mono" font-size="11.5" fill="#9a9ea8">Docker · Helm · k3s</text><text x="1152" y="248.0" text-anchor="end" class="mono" font-size="10.5" fill="#5c6270" letter-spacing="0.8">private</text><line x1="48" y1="266.0" x2="1152" y2="266.0" stroke="#21262d" stroke-width="0.9"/>
+
+  <!-- Single calm typographic stack line (no badge walls, no padding skills) -->
+  <text x="48" y="302" class="mono" font-size="11" fill="#5c6270" letter-spacing="1.2">
+    TypeScript  ·  JavaScript  ·  React  ·  Node.js  ·  Python  ·  PostgreSQL  ·  Redis  ·  Workers  ·  Docker  ·  k3s  ·  Helm  ·  Rust
+  </text>
+</svg>
