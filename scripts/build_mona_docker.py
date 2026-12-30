@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
-"""Build a crisp 16-bit pixel-art animated WebP (assets/mona_docker.webp)
-featuring GitHub's modern Mona mascot and Docker's Moby Dock whale swimming
-together across None116's real 52x7 2026 GitHub contribution wall.
+"""Build a crisp, thoroughly QA-verified 16-bit pixel-art animated WebP
+(assets/mona_docker.webp) featuring GitHub's modern Mona mascot and Docker's
+Moby Dock whale swimming together across None116's real 52x7 2026 GitHub
+contribution wall.
 
-Design highlights:
+Animation craft & fixes included:
   - Unified 2x integer pixel grid (480x120 logical -> 960x240 display)
-  - Mona: head-aligned frame-by-frame swim & wave sprites (32-color palette)
-  - Moby Dock: official devicon docker-original.svg silhouette re-outlined in
-    Mona's plum-indigo (#1d1734), crisp hand-pixelled 4-2-1 container pyramid,
-    animated tail wave, flipper, open/blink/'^' eye, blush cheek, and spout
+  - Smooth ping-pong swim cycle ([0,1,2,3,4,5,4,3,2,1]) -> zero tentacle snap
+  - 2-frame horizontal squash/turn anticipation at every flip + seamless settle
+    before loop wrap (frames 175..179 -> 0)
+  - Snappy 1-tick half-blink into happy '^ ^' smile over May 2026 peak week
+  - Generous separation between Mona & Moby in wings & mid-cruise (zero overlap)
+  - Refined Moby Dock (56px wide): silky low-notch tail bend, continuous dark
+    outline, rounded teardrop flipper, lifted eye + blush, containers flush on deck
+  - Blowhole spout mathematically anchored on Moby's open forehead (never over
+    containers) and velocity-matched while swimming
+  - Clean bubble/droplet cutoff before idle wings (zero orphan dots at wrap)
   - True transparent background (RGBA 0,0,0,0) -> ZERO box seam on #0d1117
   - Seamless 15.0s loop @ 12 fps (180 frames), lossless animated WebP
 """
@@ -42,15 +49,13 @@ LW, LH = 480, 120
 SCALE = 2
 SW, SH = LW * SCALE, LH * SCALE
 FPS = 12
-TOTAL_FRAMES = 180  # 15.0s seamless loop
+TOTAL_FRAMES = 180  # 15.0s exact seamless loop
 
-# Mona sprite extraction params
 SHEET_SIZE = 1024
 SWIM_BOX = (50, 32, 226, 234)
 FRONT_BOX = (30, 32, 226, 234)
 MONA_H = 64
 
-# Cohesive palette matching Mona + Docker + GitHub Dark
 OUTLINE = (29, 23, 52)
 WHALE_MID = (28, 138, 232)
 WHALE_HI = (78, 194, 255)
@@ -58,7 +63,6 @@ WHALE_SH = (22, 102, 188)
 CHIN_LIGHT = (218, 242, 255)
 WATER_HI = (232, 248, 255)
 WATER_MID = (108, 212, 255)
-WATER_DIM = (58, 158, 232)
 
 PINK = (255, 143, 168)
 PINK_HI = (255, 194, 209)
@@ -310,6 +314,19 @@ def flip_h(buf: bytearray, w: int, h: int) -> bytearray:
     return out
 
 
+def squash_h(buf: bytearray, w: int, h: int, factor: float = 0.78) -> tuple[bytearray, int, int]:
+    """Crisp nearest-neighbor horizontal squash for weighted 16-bit turn frames."""
+    nw = max(4, round(w * factor))
+    out = bytearray(nw * h * 4)
+    for y in range(h):
+        for nx in range(nw):
+            sx = min(w - 1, int(nx / factor))
+            si = (y * w + sx) * 4
+            di = (y * nw + nx) * 4
+            out[di : di + 4] = buf[si : si + 4]
+    return out, nw, h
+
+
 def measure_head_cx(buf: bytearray, w: int, h: int) -> float:
     top_h = int(h * 0.56)
     minx, maxx = w, 0
@@ -321,8 +338,9 @@ def measure_head_cx(buf: bytearray, w: int, h: int) -> float:
     return (minx + maxx) / 2.0 if maxx >= minx else w / 2.0
 
 
-def build_moby_base(target_w: int = 60) -> tuple[bytearray, int, int, int]:
-    """Build pixelized Moby Dock base sprite from devicon docker-original.svg."""
+def build_moby_base(target_w: int = 56) -> tuple[bytearray, int, int, int, int]:
+    """Build pixelized Moby Dock base sprite from devicon docker-original.svg.
+    Returns (buf, w, h, deck_y, blowhole_dx_from_center)."""
     png_p = DOCKER_DIR / "moby_body.png"
     if not png_p.exists():
         svg = (DOCKER_DIR / "docker-original.svg").read_text(encoding="utf-8")
@@ -448,7 +466,7 @@ def build_moby_base(target_w: int = 60) -> tuple[bytearray, int, int, int]:
                     continue
                 if xx in (0, bw_c - 1) or yy in (0, bh_c - 1):
                     c = OUTLINE
-                elif xx in (2, 4):
+                elif xx == 2:
                     c = lo
                 elif yy == 1:
                     c = tuple(min(255, v + 32) for v in hi)
@@ -457,22 +475,29 @@ def build_moby_base(target_w: int = 60) -> tuple[bytearray, int, int, int]:
                 di = (py * tw + px) * 4
                 full[di], full[di + 1], full[di + 2], full[di + 3] = c[0], c[1], c[2], 255
 
+    # Sit containers 1px higher (d - 6) so bottom outline sits flush on deck line!
     d = deck_y + top_pad
-    x_start = int(tw * 0.30)  # centered cleanly above Moby's flat back
-    draw_box(x_start + 0 * 6, d - 5, 7, 6, (36, 150, 237), (22, 108, 192))
-    draw_box(x_start + 1 * 6, d - 5, 7, 6, (76, 194, 255), (36, 146, 224))
-    draw_box(x_start + 2 * 6, d - 5, 7, 6, (163, 113, 247), (118, 76, 194))
-    draw_box(x_start + 3 * 6, d - 5, 7, 6, (62, 204, 92), (32, 144, 58))
-    draw_box(x_start + 1 * 6, d - 10, 7, 6, (36, 150, 237), (22, 108, 192))
-    draw_box(x_start + 2 * 6, d - 10, 7, 6, (76, 194, 255), (36, 146, 224))
-    draw_box(x_start + 2 * 6, d - 15, 7, 6, (255, 148, 174), (218, 98, 134))
+    x_start = int(tw * 0.27)
+    # Compact 4-2-1 containers (6x6 with 5px pitch = 21px wide -> leaves generous flat forehead!)
+    cw, ch, pitch = 6, 6, 5
+    draw_box(x_start + 0 * pitch, d - 6, cw, ch, (36, 150, 237), (22, 108, 192))
+    draw_box(x_start + 1 * pitch, d - 6, cw, ch, (76, 194, 255), (36, 146, 224))
+    draw_box(x_start + 2 * pitch, d - 6, cw, ch, (163, 113, 247), (118, 76, 194))
+    draw_box(x_start + 3 * pitch, d - 6, cw, ch, (62, 204, 92), (32, 144, 58))
+    draw_box(x_start + 1 * pitch, d - 11, cw, ch, (36, 150, 237), (22, 108, 192))
+    draw_box(x_start + 2 * pitch, d - 11, cw, ch, (76, 194, 255), (36, 146, 224))
+    draw_box(x_start + 2 * pitch, d - 16, cw, ch, (255, 148, 174), (218, 98, 134))
 
-    return full, tw, nh, d
+    # Open forehead blowhole sits cleanly halfway between rightmost container and nose tip!
+    container_right = x_start + 3 * pitch + cw
+    blowhole_x = (container_right + tw - 2) // 2
+    blowhole_dx = blowhole_x - tw // 2
+    return full, tw, nh, d, blowhole_dx
 
 
-def make_moby_pose(base: bytearray, w: int, h: int, deck_y: int, tail_dy: int, eye_mode: str, fin_phase: int) -> bytearray:
+def make_moby_pose(base: bytearray, w: int, h: int, deck_y: int, tail_dy: int, eye_mode: str, fin_down: bool) -> bytearray:
     out = bytearray(w * h * 4)
-    tail_pivot_x = int(w * 0.24)
+    tail_pivot_x = int(w * 0.25)
     for y in range(h):
         for x in range(w):
             si = (y * w + x) * 4
@@ -480,13 +505,15 @@ def make_moby_pose(base: bytearray, w: int, h: int, deck_y: int, tail_dy: int, e
                 continue
             dy = 0
             if x < tail_pivot_x:
+                # Gentler exponent (1.5) eliminates staircase kink right at the joint!
                 k = (tail_pivot_x - x) / float(tail_pivot_x)
-                dy = round(tail_dy * (k ** 1.15))
+                dy = round(tail_dy * (k ** 1.5))
             ny = y + dy
             if 0 <= ny < h:
                 di = (ny * w + x) * 4
                 out[di : di + 4] = base[si : si + 4]
 
+    # Heal 1px vertical gaps inside bent tail
     for x in range(tail_pivot_x):
         for y in range(1, h - 1):
             i = (y * w + x) * 4
@@ -496,14 +523,27 @@ def make_moby_pose(base: bytearray, w: int, h: int, deck_y: int, tail_dy: int, e
                 if out[up + 3] > 0 and out[dn + 3] > 0:
                     out[i : i + 4] = out[up : up + 4]
 
+    # Re-ensure crisp 1px dark outline along bent tail boundary so no pixel turns blue on edge
+    snap = bytearray(out)
+    for y in range(h):
+        for x in range(tail_pivot_x + 1):
+            if snap[(y * w + x) * 4 + 3] == 0:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if not (0 <= nx < w and 0 <= ny < h) or snap[(ny * w + nx) * 4 + 3] == 0:
+                    di = (y * w + x) * 4
+                    out[di], out[di + 1], out[di + 2], out[di + 3] = OUTLINE[0], OUTLINE[1], OUTLINE[2], 255
+                    break
+
     def set_px(px: int, py: int, rgb: tuple[int, int, int]) -> None:
         if 0 <= px < w and 0 <= py < h:
             di = (py * w + px) * 4
             out[di], out[di + 1], out[di + 2], out[di + 3] = rgb[0], rgb[1], rgb[2], 255
 
-    # Cute eye (open / blink / happy '^')
+    # Clean raised cute eye (open / blink / happy '^')
     ecx = int(w * 0.72)
-    ecy = deck_y + 7
+    ecy = deck_y + 6
     if eye_mode == "open":
         for dy in (-1, 0, 1):
             for dx in (-1, 0, 1):
@@ -522,25 +562,32 @@ def make_moby_pose(base: bytearray, w: int, h: int, deck_y: int, tail_dy: int, e
         set_px(ecx + 1, ecy, OUTLINE)
         set_px(ecx + 2, ecy + 1, OUTLINE)
 
-    # Matching rosy blush cheek
-    bx, by = ecx - 4, ecy + 2
+    # Rosy cheek blush neatly separated from eye!
+    bx, by = ecx - 5, ecy + 2
     for dx in (0, 1, 2):
         set_px(bx + dx, by, PINK)
     set_px(bx + 1, by + 1, PINK_SH)
 
-    # Clean solid rounded side flipper (no broken stray speck!)
+    # Clean soft rounded teardrop flipper (2 gentle rock positions, zero weird hook!)
     fx, fy = int(w * 0.56), deck_y + 11
-    if fin_phase == 0:
-        fin = [(0, 0), (-1, 0), (-2, 0), (-3, 1), (-2, 1), (-1, 1), (0, 1)]
-    elif fin_phase == 1:
-        fin = [(0, 0), (-1, 1), (-2, 1), (-3, 2), (-2, 2), (-1, 2), (0, 1)]
+    if fin_down:
+        fin = [(0, 0), (-1, 0), (-2, 0), (-3, 1), (-2, 1), (-1, 1), (0, 1), (-2, 2), (-1, 2)]
     else:
-        fin = [(0, 0), (-1, 0), (-2, 1), (-3, 1), (-2, 2), (-1, 1)]
+        fin = [(0, 0), (-1, 0), (-2, 0), (-3, 0), (-3, 1), (-2, 1), (-1, 1), (0, 1)]
     fin_set = set(fin)
     for dx, dy in fin:
-        is_top = (dx, dy - 1) not in fin_set
         is_bot = (dx, dy + 1) not in fin_set
-        set_px(fx + dx, fy + dy, OUTLINE if is_bot else (WHALE_HI if is_top else WHALE_MID))
+        is_left = (dx - 1, dy) not in fin_set
+        is_top = (dx, dy - 1) not in fin_set
+        if is_bot:
+            c = OUTLINE
+        elif is_top:
+            c = WHALE_HI
+        elif is_left:
+            c = WHALE_SH
+        else:
+            c = WHALE_MID
+        set_px(fx + dx, fy + dy, c)
 
     return out
 
@@ -671,7 +718,6 @@ def main() -> None:
     grid, peak_w = load_grid()
     print(f"Loaded 52x7 wall (peak day week {peak_w})", flush=True)
 
-    # Extract Mona sprites (32-color unified palette)
     raw_swim = subprocess.check_output(
         ["ffmpeg", "-v", "error", "-i", str(SWIM_SHEET), "-f", "rawvideo", "-pix_fmt", "rgba", "-"]
     )
@@ -690,17 +736,16 @@ def main() -> None:
     cx_front_l = round(measure_head_cx(*front_l[0]))
     cx_front_r = front_l[0][1] - 1 - cx_front_l
 
-    # Build Moby Dock animated poses (8 tail-wave frames + happy/blink variants, both R & L!)
-    moby_base, moby_w, moby_h, moby_deck = build_moby_base(target_w=60)
-    tail_seq = [-3, -2, 0, 2, 3, 2, 0, -2]
-    fin_seq = [0, 1, 2, 1, 0, 1, 2, 1]
+    moby_base, moby_w, moby_h, moby_deck, blowhole_dx = build_moby_base(target_w=56)
+    tail_seq = [-2, -1, 0, 1, 2, 1, 0, -1]
+    fin_seq = [False, False, True, True, True, True, False, False]
     moby_r_open = [make_moby_pose(moby_base, moby_w, moby_h, moby_deck, tail_seq[i], "open", fin_seq[i]) for i in range(8)]
     moby_r_blink = [make_moby_pose(moby_base, moby_w, moby_h, moby_deck, tail_seq[i], "blink", fin_seq[i]) for i in range(8)]
     moby_r_happy = [make_moby_pose(moby_base, moby_w, moby_h, moby_deck, tail_seq[i], "happy", fin_seq[i]) for i in range(8)]
     moby_l_open = [flip_h(b, moby_w, moby_h) for b in moby_r_open]
     moby_l_blink = [flip_h(b, moby_w, moby_h) for b in moby_r_blink]
     moby_l_happy = [flip_h(b, moby_w, moby_h) for b in moby_r_happy]
-    print(f"Mona={swim_r[0][1]}x{swim_r[0][2]} / front={front_l[0][1]}x{front_l[0][2]}, Moby={moby_w}x{moby_h}", flush=True)
+    print(f"Mona={swim_r[0][1]}x{swim_r[0][2]}/front={front_l[0][1]}x{front_l[0][2]}, Moby={moby_w}x{moby_h}, blowhole_dx={blowhole_dx}", flush=True)
 
     frames_dir = WORK / "frames"
     if frames_dir.exists():
@@ -708,145 +753,177 @@ def main() -> None:
     frames_dir.mkdir(parents=True, exist_ok=True)
     OUT_WEBP.parent.mkdir(parents=True, exist_ok=True)
 
-    # Real 52x7 wall sized cleanly so BOTH Mona + Moby sit side-by-side in each wing!
-    gx0, gy0 = 136, 50
-    tile, gap = 3, 1  # 52*4-1 = 207 wide (136..343), 7*4-1 = 27 tall (50..77)
+    # Real 52x7 wall centered with generous wings for BOTH Mona & Moby!
+    gx0, gy0 = 137, 50
+    tile, gap = 3, 1  # 207x27 logical (137..344, 50..77)
     peak_x = gx0 + peak_w * (tile + gap) + 1
 
-    # Wing positions: zero overlap, clean 5-8px gaps between Mona, Moby, wall, and edges!
-    MONA_L, MOBY_L = 33, 99     # Left wing: Mona x=3..64, Moby x=69..129
-    MONA_R, MOBY_R = 381, 447   # Right wing: Mona x=351..412, Moby x=417..477
-    MONA_Y = 26                 # y=26..90
-    MOBY_Y = 39                 # y=39..92 (baseline matches Mona!)
+    # Wide clean wing positions (zero overlap between Mona, Moby, wall, and edges!)
+    MONA_L, MOBY_L = 31, 99    # Mona x=1..62, Moby x=71..127 -> 9px gap, 10px before wall!
+    MONA_R, MOBY_R = 380, 449  # Mona x=350..411, Moby x=421..477 -> 10px gap!
+    MONA_Y = 26
+    MOBY_Y = 40
 
+    # Ambient stars strictly clear of ears & containers
     stars = [
-        (16, 16, 0, PINK), (124, 18, 22, WATER_MID), (188, 16, 48, MINT),
-        (272, 104, 72, VIOLET), (356, 18, 96, PINK), (464, 16, 122, WATER_MID),
+        (16, 15, 0, PINK), (144, 16, 22, WATER_MID), (192, 16, 48, MINT),
+        (272, 104, 72, VIOLET), (336, 16, 96, PINK), (464, 15, 122, WATER_MID),
         (78, 106, 148, VIOLET), (218, 106, 15, MINT), (408, 106, 86, PINK),
     ]
 
-    swim_cycle = [0, 1, 2, 3, 4, 5, 9, 10]
+    # Silky ping-pong swim cycle (zero abrupt tuck->open jump!)
+    swim_cycle = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1]
     wave_left_seq = [0, 0, 2, 2, 3, 3, 4, 4, 3, 3, 2, 2, 0, 0, 0, 0, 0, 0]
     wave_right_seq = [
         0, 0, 2, 2, 3, 3, 6, 6, 7, 7, 8, 8, 9, 9, 8, 8, 7, 7, 8, 8, 9,
-        9, 8, 8, 7, 7, 6, 6, 3, 3, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        9, 8, 8, 7, 7, 6, 6, 3, 3, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0,
     ]
 
-    # Precompute duo positions & poses for every frame
+    # Precompute 180-frame choreography WITH 2-frame turn squash anticipation & seamless settle!
+    #   [  0.. 17] Left wing greeting (frame 0 matches frame 179 settle!)
+    #   [ 18.. 75] Swim L -> R (58 frames; 18=squash turn, 75=squash settle)
+    #   [ 76..115] Right wing celebration (40 frames; Mona waves + heart, Moby faces LEFT smiling!)
+    #   [116..173] Swim R -> L (58 frames; 116=squash turn, 173=squash settle)
+    #   [174..179] Smooth left wing turn-back settle (Moby squashes & turns right, Mona faces forward!)
     states: list[dict] = []
     for fi in range(TOTAL_FRAMES):
         if fi < 18:
-            # Left wing welcome: Mona waves, Moby faces right toward wall puffing!
             bob_m = round(math.sin(fi / 18.0 * math.pi * 2.0) * 1.0)
-            bob_d = round(math.cos(fi / 18.0 * math.pi * 2.0) * 1.2)
-            mi = (fi // 2) % 8
-            m_eye = "blink" if fi in (8, 9) else "open"
+            bob_d = round(math.cos(fi / 18.0 * math.pi * 2.0) * 1.0)
+            m_squash = 0.78 if fi == 17 else 1.0
             states.append({
-                "mona_x": MONA_L, "mona_y": MONA_Y + bob_m, "mona_kind": "front_r", "mona_idx": wave_left_seq[fi],
-                "moby_x": MOBY_L, "moby_y": MOBY_Y + bob_d, "moby_dir": "r", "moby_idx": mi, "moby_eye": m_eye,
-                "spout": fi in (4, 5, 6, 7, 8, 12, 13, 14, 15),
+                "mona_x": MONA_L, "mona_y": MONA_Y + bob_m, "mona_kind": "front_r",
+                "mona_idx": wave_left_seq[fi], "mona_sq": m_squash,
+                "moby_x": MOBY_L, "moby_y": MOBY_Y + bob_d, "moby_dir": "r",
+                "moby_idx": (fi // 2) % 8, "moby_eye": "blink" if fi in (8, 9) else "open",
+                "moby_sq": 1.0,
+                "spout": fi in (3, 4, 5, 6, 11, 12, 13, 14),
                 "spout_tall": False,
             })
-        elif fi < 78:
-            # Swim L -> R together: Moby leads right lighting up wall, Mona swims behind!
-            t = (fi - 18) / 60.0
+        elif fi < 76:
+            t = (fi - 18) / 57.0
             e = ease_in_out(t)
-            mona_x = round(MONA_L + (MONA_R - MONA_L) * e)
-            moby_x = round(MOBY_L + (MOBY_R - MOBY_L) * e)
-            bob_m = round(math.sin(t * math.pi * 6.0) * 2.2)
-            bob_d = round(math.sin(t * math.pi * 6.0 + 1.1) * 2.4)
-            # Peak week celebration right around wi=17 (~fi=34..42)!
-            peak_m = 37 <= fi <= 44
-            peak_d = 30 <= fi <= 38
-            if peak_m:
-                m_idx = [6, 6, 7, 7, 7, 7, 6, 6][fi - 37]
+            # Subtle +6px lead-out gap mid-swim so noses & tentacles have extra breathing room!
+            lead_extra = round(math.sin(t * math.pi) * 5.0)
+            mona_x = round(MONA_L + (MONA_R - MONA_L) * e) - lead_extra // 2
+            moby_x = round(MOBY_L + (MOBY_R - MOBY_L) * e) + (lead_extra - lead_extra // 2)
+            bob_m = round(math.sin(t * math.pi * 6.0) * 2.0)
+            bob_d = round(math.sin(t * math.pi * 6.0 + 1.0) * 2.0)
+            # Snappy 1-tick half-blink into bright happy '^ ^' smile over May peak!
+            if 36 <= fi <= 42:
+                m_idx = [6, 7, 7, 7, 7, 7, 6][fi - 36]
             else:
                 m_idx = swim_cycle[((fi - 18) // 2) % len(swim_cycle)]
+            peak_d = 30 <= fi <= 39
             d_eye = "happy" if peak_d else ("blink" if fi in (56, 57) else "open")
+            m_squash = 0.78 if fi in (18, 75) else 1.0
+            d_squash = 0.80 if fi == 75 else 1.0
             states.append({
-                "mona_x": mona_x, "mona_y": MONA_Y + bob_m, "mona_kind": "swim_r", "mona_idx": m_idx,
-                "moby_x": moby_x, "moby_y": MOBY_Y + bob_d, "moby_dir": "r", "moby_idx": ((fi - 18) // 2) % 8, "moby_eye": d_eye,
-                "spout": peak_d or ((fi - 18) % 14) < 6,
+                "mona_x": mona_x, "mona_y": MONA_Y + bob_m, "mona_kind": "swim_r",
+                "mona_idx": m_idx, "mona_sq": m_squash,
+                "moby_x": moby_x, "moby_y": MOBY_Y + bob_d, "moby_dir": "r",
+                "moby_idx": ((fi - 18) // 2) % 8, "moby_eye": d_eye,
+                "moby_sq": d_squash,
+                "spout": (peak_d or ((fi - 18) % 14) < 5) and fi < 69,
                 "spout_tall": peak_d,
             })
-        elif fi < 120:
-            # Right wing celebration: Mona waves + heart (^ ^), Moby faces LEFT smiling at Mona!
-            t = (fi - 78) / 42.0
-            bob_m = round(math.sin(t * math.pi * 4.0) * 1.2)
-            bob_d = round(math.sin(t * math.pi * 4.0 + 1.2) * 1.4)
-            m_eye = "happy" if 86 <= fi <= 108 else ("blink" if fi in (84, 85, 109, 110) else "open")
+        elif fi < 116:
+            t = (fi - 76) / 40.0
+            bob_m = round(math.sin(t * math.pi * 4.0) * 1.0)
+            bob_d = round(math.sin(t * math.pi * 4.0 + 1.1) * 1.2)
+            m_eye = "happy" if 84 <= fi <= 106 else ("blink" if fi in (82, 83, 107, 108) else "open")
+            m_squash = 0.78 if fi in (76, 115) else 1.0
+            d_squash = 0.80 if fi == 76 else 1.0
             states.append({
-                "mona_x": MONA_R, "mona_y": MONA_Y + bob_m, "mona_kind": "front_l", "mona_idx": wave_right_seq[fi - 78],
-                "moby_x": MOBY_R, "moby_y": MOBY_Y + bob_d, "moby_dir": "l", "moby_idx": ((fi - 78) // 2) % 8, "moby_eye": m_eye,
-                "spout": (fi - 78) % 12 < 7,
-                "spout_tall": 88 <= fi <= 104,
+                "mona_x": MONA_R, "mona_y": MONA_Y + bob_m, "mona_kind": "front_l",
+                "mona_idx": wave_right_seq[fi - 76], "mona_sq": m_squash,
+                "moby_x": MOBY_R, "moby_y": MOBY_Y + bob_d, "moby_dir": "l",
+                "moby_idx": ((fi - 76) // 2) % 8, "moby_eye": m_eye,
+                "moby_sq": d_squash,
+                "spout": ((fi - 76) % 12 < 6) and fi < 110,
+                "spout_tall": 86 <= fi <= 102,
+            })
+        elif fi < 174:
+            t = (fi - 116) / 57.0
+            e = ease_in_out(t)
+            lead_extra = round(math.sin(t * math.pi) * 5.0)
+            mona_x = round(MONA_R + (MONA_L - MONA_R) * e) - lead_extra // 2
+            moby_x = round(MOBY_R + (MOBY_L - MOBY_R) * e) + (lead_extra - lead_extra // 2)
+            bob_m = round(math.sin(t * math.pi * 6.0) * 2.0)
+            bob_d = round(math.sin(t * math.pi * 6.0 + 1.0) * 2.0)
+            m_idx = swim_cycle[((fi - 116) // 2) % len(swim_cycle)]
+            m_squash = 0.78 if fi in (116, 173) else 1.0
+            d_squash = 0.80 if fi == 173 else 1.0
+            states.append({
+                "mona_x": mona_x, "mona_y": MONA_Y + bob_m, "mona_kind": "swim_l",
+                "mona_idx": m_idx, "mona_sq": m_squash,
+                "moby_x": moby_x, "moby_y": MOBY_Y + bob_d, "moby_dir": "l",
+                "moby_idx": ((fi - 116) // 2) % 8,
+                "moby_eye": "blink" if fi in (144, 145) else "open",
+                "moby_sq": d_squash,
+                "spout": (((fi - 116) % 16) < 5) and fi < 166,
+                "spout_tall": False,
             })
         else:
-            # Swim R -> L home: Mona leads left, Moby follows left resetting wall smoothly!
-            t = (fi - 120) / 60.0
-            e = ease_in_out(t)
-            mona_x = round(MONA_R + (MONA_L - MONA_R) * e)
-            moby_x = round(MOBY_R + (MOBY_L - MOBY_R) * e)
-            bob_m = round(math.sin(t * math.pi * 6.0) * 2.2)
-            bob_d = round(math.sin(t * math.pi * 6.0 + 1.1) * 2.4)
-            m_idx = swim_cycle[((fi - 120) // 2) % len(swim_cycle)]
-            d_eye = "blink" if fi in (146, 147) else "open"
+            # Frames 174..179: smooth turn-around settle on left wing -> seamless handoff to Frame 0!
+            sub = fi - 174
+            bob_m = round(math.sin(sub / 6.0 * math.pi) * -1.0)
+            bob_d = round(math.sin(sub / 6.0 * math.pi) * 1.0)
+            m_squash = 0.78 if sub == 0 else 1.0
+            d_squash = 0.80 if sub == 0 else 1.0
             states.append({
-                "mona_x": mona_x, "mona_y": MONA_Y + bob_m, "mona_kind": "swim_l", "mona_idx": m_idx,
-                "moby_x": moby_x, "moby_y": MOBY_Y + bob_d, "moby_dir": "l", "moby_idx": ((fi - 120) // 2) % 8, "moby_eye": d_eye,
-                "spout": ((fi - 120) % 16) < 6,
+                "mona_x": MONA_L, "mona_y": MONA_Y + bob_m, "mona_kind": "front_r",
+                "mona_idx": 0, "mona_sq": m_squash,
+                "moby_x": MOBY_L, "moby_y": MOBY_Y + bob_d, "moby_dir": "r",
+                "moby_idx": (sub // 2) % 8, "moby_eye": "open",
+                "moby_sq": d_squash,
+                "spout": False,
                 "spout_tall": False,
             })
 
-    # Pre-schedule water spout droplets + swimming bubble wake (wrap-safe!)
+    # Pre-schedule water spout droplets (in Moby's LOCAL reference frame so the twin V-fountain
+    # stays cleanly over his open forehead even at full swimming speed!) + swim bubbles
     particles: list[dict] = []
     for fi, st in enumerate(states):
         if st["spout"]:
-            bh_x = st["moby_x"] + (18 if st["moby_dir"] == "r" else -18)
-            bh_y = st["moby_y"] + moby_deck - 2
             tall = st["spout_tall"]
-            # Inherit part of Moby's horizontal swim velocity so droplets arc cleanly over his forehead
-            # instead of drifting back into Mona's face!
-            next_x = states[(fi + 1) % TOTAL_FRAMES]["moby_x"]
-            prev_x = states[(fi - 1) % TOTAL_FRAMES]["moby_x"]
-            moby_vx = (next_x - prev_x) * 0.5
-            if abs(moby_vx) > 12:
-                moby_vx = 0.0
             for side in (-1, 1):
                 particles.append({
                     "born": fi, "life": 8 if tall else 6, "kind": "drop",
-                    "x": bh_x, "y": bh_y,
-                    "vx": moby_vx * 0.72 + side * (0.78 if tall else 0.58),
-                    "vy": -1.85 if tall else -1.25,
+                    "local_moby": True,
+                    "ox": blowhole_dx if st["moby_dir"] == "r" else -blowhole_dx,
+                    "oy": moby_deck - 1,
+                    "vx": side * (0.72 if tall else 0.54),
+                    "vy": -1.95 if tall else -1.32,
                     "g": 0.30,
                     "c": WATER_HI if fi % 2 == 0 else WATER_MID,
                 })
-        if st["mona_kind"] == "swim_r" and (fi - 18) % 5 == 0:
+        # Swim bubbles stop 12 ticks BEFORE stopping so wings stay crisp & spotless!
+        if 20 <= fi <= 62 and (fi - 20) % 5 == 0:
             particles.append({
-                "born": fi, "life": 18, "kind": "bubble",
-                "x": st["mona_x"] - 22, "y": st["mona_y"] + 42 + ((fi * 5) % 12),
-                "vx": -0.3, "vy": -0.7, "sz": 2 if fi % 2 == 0 else 3,
+                "born": fi, "life": 13, "kind": "bubble",
+                "x": st["mona_x"] - 24, "y": st["mona_y"] + 42 + ((fi * 5) % 10),
+                "vx": -0.25, "vy": -0.65, "sz": 2 if fi % 2 == 0 else 3,
                 "c": VIOLET if (fi // 5) % 2 == 0 else PINK,
             })
-        elif st["mona_kind"] == "swim_l" and (fi - 120) % 5 == 0:
+        elif 118 <= fi <= 160 and (fi - 118) % 5 == 0:
             particles.append({
-                "born": fi, "life": 18, "kind": "bubble",
-                "x": st["mona_x"] + 22, "y": st["mona_y"] + 42 + ((fi * 5) % 12),
-                "vx": 0.3, "vy": -0.7, "sz": 2 if fi % 2 == 0 else 3,
+                "born": fi, "life": 13, "kind": "bubble",
+                "x": st["mona_x"] + 24, "y": st["mona_y"] + 42 + ((fi * 5) % 10),
+                "vx": 0.25, "vy": -0.65, "sz": 2 if fi % 2 == 0 else 3,
                 "c": VIOLET if (fi // 5) % 2 == 0 else PINK,
             })
-        # Subtle trailing blue bubble behind Moby's tail during swim!
-        if 18 <= fi < 78 and (fi - 18) % 6 == 0:
+        if 20 <= fi <= 62 and (fi - 20) % 7 == 0:
             particles.append({
-                "born": fi, "life": 16, "kind": "bubble",
-                "x": st["moby_x"] - 28, "y": st["moby_y"] + 34,
-                "vx": -0.25, "vy": -0.6, "sz": 2, "c": WATER_MID,
+                "born": fi, "life": 12, "kind": "bubble",
+                "x": st["moby_x"] - 26, "y": st["moby_y"] + 34,
+                "vx": -0.22, "vy": -0.58, "sz": 2, "c": WATER_MID,
             })
-        elif 120 <= fi and (fi - 120) % 6 == 0:
+        elif 118 <= fi <= 160 and (fi - 118) % 7 == 0:
             particles.append({
-                "born": fi, "life": 16, "kind": "bubble",
-                "x": st["moby_x"] + 28, "y": st["moby_y"] + 34,
-                "vx": 0.25, "vy": -0.6, "sz": 2, "c": WATER_MID,
+                "born": fi, "life": 12, "kind": "bubble",
+                "x": st["moby_x"] + 26, "y": st["moby_y"] + 34,
+                "vx": 0.22, "vy": -0.58, "sz": 2, "c": WATER_MID,
             })
 
     for fi in range(TOTAL_FRAMES):
@@ -855,7 +932,7 @@ def main() -> None:
         mx, my = st["mona_x"], st["mona_y"]
         dx, dy = st["moby_x"], st["moby_y"]
 
-        # 1) Ambient corner twinkle stars
+        # 1) Twinkling corner stars
         for sx, sy, phase, sc in stars:
             age = (fi - phase) % TOTAL_FRAMES
             if age < 22:
@@ -866,9 +943,9 @@ def main() -> None:
         for wi, col in enumerate(grid):
             tx = gx0 + wi * (tile + gap)
             tcx = tx + 1
-            if fi < 18:
+            if fi < 18 or fi >= 174:
                 lit, pulse = 0.0, 0.0
-            elif fi < 78:
+            elif fi < 76:
                 diff = dx - tcx  # Moby leads the light-up wake!
                 if diff < -14:
                     lit, pulse = 0.0, 0.0
@@ -877,13 +954,14 @@ def main() -> None:
                     pulse = max(0.0, 1.0 - abs(diff - 2) / 22.0)
                 else:
                     lit, pulse = 1.0, 0.0
-            elif fi < 120:
-                t = (fi - 78) / 42.0
+            elif fi < 116:
+                t = (fi - 76) / 40.0
                 wave = 0.5 + 0.5 * math.sin(t * math.pi * 2.0 - wi * 0.22)
                 lit = 1.0
                 pulse = 0.34 * (wave ** 2)
             else:
-                diff = tcx - mx  # Mona leads the calming return pass!
+                # Calming wave trails cleanly behind Moby on R->L return pass!
+                diff = tcx - dx
                 if diff < -14:
                     lit, pulse = 1.0, 0.0
                 elif diff < 22:
@@ -897,82 +975,82 @@ def main() -> None:
                 if lvl == 0:
                     rgb = TILE_OFF
                     if pulse > 0.35:
-                        rgb = lerp_rgb(TILE_OFF, (28, 48, 72) if fi < 78 else (40, 32, 58), pulse * 0.72)
+                        rgb = lerp_rgb(TILE_OFF, (28, 48, 72) if fi < 76 else (40, 32, 58), pulse * 0.72)
                 else:
                     rgb = lerp_rgb(TILE_IDLE[lvl], GH_GREENS[lvl], lit)
                     if pulse > 0.15:
-                        hi = WATER_MID if fi < 78 else (PINK if lvl == 4 else VIOLET)
+                        hi = WATER_MID if fi < 76 else (PINK if lvl == 4 else VIOLET)
                         rgb = lerp_rgb(rgb, hi, pulse * (0.58 if lvl >= 3 else 0.36))
                 fill_tile(lbuf, tx, ty, tile, rgb)
                 if lvl >= 3 and lit > 0.7:
-                    g_hi = lerp_rgb(rgb, WHITE_SOFT, 0.28)
-                    put_lpx(lbuf, tx + 1, ty, g_hi)
+                    put_lpx(lbuf, tx + 1, ty, lerp_rgb(rgb, WHITE_SOFT, 0.28))
 
         # Peak week sparkles over 2026-05-09
         if 30 <= fi <= 48:
             age = fi - 30
             stg = 0 if age < 3 else (1 if age < 6 else (2 if age < 11 else 3))
-            draw_sparkle(lbuf, peak_x, 40 - age // 3, stg, WATER_MID)
+            draw_sparkle(lbuf, peak_x, 38 - age // 3, stg, WATER_MID)
             if 34 <= fi <= 48:
                 a2 = fi - 34
-                draw_sparkle(lbuf, peak_x + 12, 36 - a2 // 3, 1 if a2 < 4 else (2 if a2 < 9 else 3), PINK)
+                draw_sparkle(lbuf, peak_x + 12, 34 - a2 // 3, 1 if a2 < 4 else (2 if a2 < 9 else 3), PINK)
 
-        # 3) Bubbles & Moby spout droplets (behind sprites or splashing cleanly!)
+        # 3) Particles (droplets locked to Moby's forehead + world-space bubbles)
         for p in particles:
-            age = (fi - p["born"]) % TOTAL_FRAMES
+            age = fi - p["born"]
             if 0 <= age < p["life"]:
                 if p["kind"] == "drop":
-                    px = round(p["x"] + p["vx"] * age)
-                    py = round(p["y"] + p["vy"] * age + 0.5 * p["g"] * age * age)
-                    fade = 255 if age < p["life"] - 3 else 145
+                    px = round(dx + p["ox"] + p["vx"] * age)
+                    py = round(dy + p["oy"] + p["vy"] * age + 0.5 * p["g"] * age * age)
+                    fade = 255 if age < p["life"] - 2 else 145
                     put_lpx(lbuf, px, py, p["c"], fade)
                 else:
                     px = round(p["x"] + p["vx"] * age + math.sin(age * 0.55) * 1.4)
                     py = round(p["y"] + p["vy"] * age)
-                    if age >= p["life"] - 3:
+                    if age >= p["life"] - 2:
                         draw_sparkle(lbuf, px, py, 3, p["c"])
                     else:
-                        draw_bubble(lbuf, px, py, p["sz"], p["c"], 235 if age < p["life"] - 6 else 145)
+                        draw_bubble(lbuf, px, py, p["sz"], p["c"], 235 if age < p["life"] - 5 else 145)
 
-        # 4) Draw Mona
-        mk = st["mona_kind"]
-        mi = st["mona_idx"]
+        # 4) Mona (with 2-frame horizontal squash on flips!)
+        mk, mi = st["mona_kind"], st["mona_idx"]
         if mk == "front_r":
-            spr, sw, sh = front_r[mi]
-            blit_sprite(lbuf, spr, sw, sh, mx - cx_front_r, my)
+            spr, sw, sh, hcx = *front_r[mi], cx_front_r
         elif mk == "front_l":
-            spr, sw, sh = front_l[mi]
-            blit_sprite(lbuf, spr, sw, sh, mx - cx_front_l, my)
+            spr, sw, sh, hcx = *front_l[mi], cx_front_l
         elif mk == "swim_r":
-            spr, sw, sh = swim_r[mi]
-            blit_sprite(lbuf, spr, sw, sh, mx - cx_swim_r, my)
+            spr, sw, sh, hcx = *swim_r[mi], cx_swim_r
         else:
-            spr, sw, sh = swim_l[mi]
-            blit_sprite(lbuf, spr, sw, sh, mx - cx_swim_l, my)
+            spr, sw, sh, hcx = *swim_l[mi], cx_swim_l
+        if st["mona_sq"] < 0.99:
+            spr, sw, sh = squash_h(spr, sw, sh, st["mona_sq"])
+            hcx = round(hcx * st["mona_sq"])
+        blit_sprite(lbuf, spr, sw, sh, mx - hcx, my)
 
-        # 5) Draw Moby Dock
-        di_m = st["moby_idx"]
-        de = st["moby_eye"]
+        # 5) Moby Dock (with 2-frame squash on flips!)
+        di_m, de = st["moby_idx"], st["moby_eye"]
         if st["moby_dir"] == "r":
             mspr = moby_r_happy[di_m] if de == "happy" else (moby_r_blink[di_m] if de == "blink" else moby_r_open[di_m])
         else:
             mspr = moby_l_happy[di_m] if de == "happy" else (moby_l_blink[di_m] if de == "blink" else moby_l_open[di_m])
-        blit_sprite(lbuf, mspr, moby_w, moby_h, dx - moby_w // 2, dy)
+        mw_draw, mh_draw = moby_w, moby_h
+        if st["moby_sq"] < 0.99:
+            mspr, mw_draw, mh_draw = squash_h(mspr, moby_w, moby_h, st["moby_sq"])
+        blit_sprite(lbuf, mspr, mw_draw, mh_draw, dx - mw_draw // 2, dy)
 
-        # 6) Cute floating pixel heart above Mona & sparkles clear of her ears during celebration!
-        if 88 <= fi <= 112:
-            age = fi - 88
-            hx = mx + 2 + round(math.sin(age * 0.45) * 1.5)
+        # 6) Celebration pixel heart above Mona & clear side sparkles
+        if 86 <= fi <= 108:
+            age = fi - 86
+            hx = mx + round(math.sin(age * 0.45) * 1.5)
             hy = my - 7 - age // 2
-            ha = 255 if age < 17 else max(0, 255 - (age - 17) * 40)
+            ha = 255 if age < 16 else max(0, 255 - (age - 16) * 40)
             draw_heart(lbuf, hx, hy, ha)
-            if 4 <= age <= 16:
-                draw_sparkle(lbuf, mx - 26, my + 2 - (age - 4) // 4, 1 if age < 11 else 3, VIOLET)
+            if 4 <= age <= 15:
+                draw_sparkle(lbuf, mx - 26, my + 2 - (age - 4) // 4, 1 if age < 10 else 3, VIOLET)
                 draw_sparkle(lbuf, dx + 22, dy + 8 - (age - 4) // 3, 0 if age < 8 else 1, WATER_HI)
 
         write_png(frames_dir / f"f_{fi:03d}.png", upscale_2x(lbuf), SW, SH)
 
-    # Encode TRUE LOSSLESS transparent animated WebP!
+    # Encode TRUE LOSSLESS transparent animated WebP
     subprocess.run(
         [
             "ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS),
@@ -985,9 +1063,9 @@ def main() -> None:
     mib = OUT_WEBP.stat().st_size / (1024 * 1024)
     print(f"Encoded lossless Mona+Docker WebP -> {OUT_WEBP.name}: {mib:.2f} MiB ({OUT_WEBP.stat().st_size:,} bytes)", flush=True)
 
-    # Verification contact sheet at TRUE 12fps on GitHub Dark #0d1117!
+    # Contact sheet at TRUE 12fps on #0d1117
     sheet = ARTIFACT_DIR / "mona_docker_sheet.png"
-    kf = [0, 10, 28, 38, 66, 94, 104, 148]
+    kf = [0, 10, 28, 38, 64, 92, 102, 148]
     sel = "+".join(f"eq(n,{k})" for k in kf)
     subprocess.run(
         [
@@ -1002,18 +1080,18 @@ def main() -> None:
     )
     print(f"Saved contact sheet: {sheet}", flush=True)
 
-    # Tight zoomed crop of Left Wing (f_006), Peak Swim (f_036), Right Wing Celebration (f_096)
+    # Tight zoomed strip: Left Wing (f_006), Peak Swim (f_038), Right Wing Celebration (f_094)
     zoom = ARTIFACT_DIR / "mona_docker_zoom.png"
     subprocess.run(
         [
             "ffmpeg", "-y", "-loglevel", "error",
             "-i", str(frames_dir / "f_006.png"),
-            "-i", str(frames_dir / "f_036.png"),
-            "-i", str(frames_dir / "f_096.png"),
+            "-i", str(frames_dir / "f_038.png"),
+            "-i", str(frames_dir / "f_094.png"),
             "-f", "lavfi", "-i", f"color=c=#0d1117:s={SW}x{SH}",
             "-filter_complex",
             "[3:v][0:v]overlay,crop=300:220:0:10[a];"
-            "[3:v][1:v]overlay,crop=300:220:160:10[b];"
+            "[3:v][1:v]overlay,crop=300:220:180:10[b];"
             "[3:v][2:v]overlay,crop=300:220:660:10[c];"
             "[a][b][c]hstack=3",
             "-frames:v", "1", "-update", "1", str(zoom),
