@@ -4,6 +4,6 @@
 
 <br/><br/>
 
-<img src="./assets/mona_pixel.webp" width="100%" alt="Mona — None116" />
+<img src="./assets/mona_docker.webp" width="100%" alt="Mona & Docker — None116" />
 
 </div>
